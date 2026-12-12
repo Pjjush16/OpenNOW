@@ -61,10 +61,10 @@ jobs:
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
           EXTRA_QT_MODULES: waylandcompositor
-          LD_LIBRARY_PATH: ${{ env.QT_ROOT_DIR }}/lib:${{ runner.temp }}/SDL-install/lib
           BUILD_CHANNEL: nightly
           OPENNOW_BUILD_VERSION: 1.0.7-nightly.1.1
         run: |
+          export LD_LIBRARY_PATH="$QT_ROOT_DIR/lib:$RUNNER_TEMP/SDL-install/lib"
           mkdir -p build/qt-packages
           cmake --install build/opennow-qt-release --config Release --prefix "$PWD/build/AppDir/usr"
           python3 opennow-qt/packaging/verify_linux_package.py build/AppDir/usr/bin --libdir lib
