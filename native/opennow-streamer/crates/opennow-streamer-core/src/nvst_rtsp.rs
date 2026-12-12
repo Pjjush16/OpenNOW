@@ -460,9 +460,22 @@ impl RtspClient {
                 }
                 let response = self
                     .request_with_timeout("SETUP", candidate, headers, "", remaining)
-                    .map_err(|error| SweepFailure {
-                        error,
-                        peerless_200: None,
+                    .map_err(|error| {
+                        opennow_streamer_protocol::log::log_line(
+                            "WARN",
+                            "rtsps",
+                            &format!(
+                                "video-setup-error candidate={}/{} transport_form={transport_form} code={} message={}",
+                                index + 1,
+                                candidates.len(),
+                                error.code,
+                                error.message,
+                            ),
+                        );
+                        SweepFailure {
+                            error,
+                            peerless_200: None,
+                        }
                     })?;
                 let transport = header_value(&response, "transport");
                 let peer = transport
@@ -1234,6 +1247,18 @@ fn prepare_on_endpoint(
         "rtsps",
         &format!("describe-shape {}", describe_media_shape(&describe.body),),
     );
+    if !client.buffer.is_empty() {
+        let preview = client.buffer.chars().take(160).collect::<String>();
+        opennow_streamer_protocol::log::log_line(
+            "WARN",
+            "rtsps",
+            &format!(
+                "describe-buffer-leftover bytes={} preview={preview:?}",
+                client.buffer.len(),
+            ),
+        );
+        client.buffer.clear();
+    }
     let stream = super::media_stream_config(context);
     opennow_streamer_protocol::log::log_line(
         "INFO",
