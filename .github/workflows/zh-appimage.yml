@@ -22,7 +22,7 @@ jobs:
             libwayland-dev wayland-protocols libx11-dev libxtst-dev libxi-dev libxkbcommon-dev \
             libxcursor-dev libxrandr-dev libxinerama-dev libxss-dev libdecor-0-dev \
             libdbus-1-dev libudev-dev libasound2-dev libgl1-mesa-dev libegl1-mesa-dev libgles2-mesa-dev \
-            nasm yasm clang libfuse2
+            nasm yasm clang libfuse2 ccache
 
       - name: Install Qt 6.8.3
         uses: jurplel/install-qt-action@v4
@@ -32,7 +32,15 @@ jobs:
           modules: 'qtmultimedia qtshadertools qtquick3d'
           cache: true
 
+      - name: Cache SDL3 install
+        id: sdl-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/SDL-install
+          key: SDL3-3.4.22-linux-x64
+
       - name: Build SDL3
+        if: steps.sdl-cache.outputs.cache-hit != 'true'
         run: |
           curl -fsSL https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz -o /tmp/SDL3.tar.gz
           tar -xzf /tmp/SDL3.tar.gz -C /tmp
@@ -45,10 +53,25 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
 
+      - name: Cache Rust build
+        uses: actions/cache@v4
+        with:
+          path: build/opennow-qt-release/rust-target
+          key: rust-${{ runner.os }}-${{ hashFiles('native/opennow-core/Cargo.lock', 'native/opennow-streamer/Cargo.lock') }}
+          restore-keys: rust-${{ runner.os }}-
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-${{ runner.os }}-${{ github.sha }}
+          restore-keys: ccache-${{ runner.os }}-
+
       - name: Configure
         run: |
           cmake -S opennow-qt -B build/opennow-qt-release -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR:$RUNNER_TEMP/SDL-install" \
             -DSDL3_DIR="$RUNNER_TEMP/SDL-install/lib/cmake/SDL3" \
             -DOPENNOW_BUILD_VERSION=1.0.7-nightly.1.1 \
