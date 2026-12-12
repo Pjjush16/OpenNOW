@@ -1657,10 +1657,10 @@ fn open_decoder(
         DecoderBackend::Ffmpeg => open_ffmpeg_decoder(config.codec, format, backend),
         DecoderBackend::V4l2 => open_v4l2_decoder(config, format),
         DecoderBackend::VaApi => {
+            // Route VA-API through FFmpeg so decoded frames can be copied back to
+            // NV12 in CPU memory. The native cros-codecs path only exposes DMA-BUF
+            // frames, which Qt's Vulkan renderer cannot import on older AMD GPUs.
             #[cfg(feature = "ffmpeg")]
-            if config.codec != VideoCodec::H264
-                || format.pixel_format == crate::PixelFormat::P010
-                || format.color_transfer != crate::ColorTransfer::Sdr
             {
                 return Ok(Box::new(crate::video::FfmpegDecoder::open(
                     config.codec,
@@ -1668,6 +1668,7 @@ fn open_decoder(
                     crate::video::FfmpegMode::Vaapi,
                 )?));
             }
+            #[cfg(not(feature = "ffmpeg"))]
             if config.codec != VideoCodec::H264 {
                 return Err(Error::unavailable(
                     Subsystem::VaApi,

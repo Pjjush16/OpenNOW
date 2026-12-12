@@ -53,6 +53,7 @@ StreamVideoItem::StreamVideoItem(std::unique_ptr<MacPointerCapture> pointerCaptu
         [this] { return isVisible() && s_nativeRuntime && s_nativeRuntime->running(); },
         [this](bool active) { setNativeWindowMoveLoop(active); });
     setFlag(ItemHasContents, true);
+    setFlag(ItemAcceptsInputMethod, true);
     setActiveFocusOnTab(true);
     setAcceptedMouseButtons(Qt::AllButtons);
     setKeepMouseGrab(true);

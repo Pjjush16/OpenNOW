@@ -572,7 +572,8 @@ impl FfmpegDecoder {
             ));
         }
         let allow_cpu_conversion = cpu_conversion_allowed(metadata, actual_pixel);
-        let vaapi_cpu_transfer = vaapi_cpu_transfer_allowed(self.mode, metadata, actual_pixel);
+        let vaapi_cpu_transfer = self.mode == FfmpegMode::Vaapi
+            || vaapi_cpu_transfer_allowed(self.mode, metadata, actual_pixel);
         if matches!(self.mode, FfmpegMode::Vulkan | FfmpegMode::Vaapi) && selected_hardware {
             let output = if self.mode == FfmpegMode::Vulkan && allow_cpu_conversion {
                 let direct_vulkan =
@@ -611,7 +612,11 @@ impl FfmpegDecoder {
                     self.last_timestamp_us,
                     metadata,
                 )?)
-            } else if vaapi_cpu_transfer && self.zero_copy_unavailable_reported {
+            } else if self.mode == FfmpegMode::Vaapi && vaapi_cpu_transfer {
+                if !self.zero_copy_unavailable_reported {
+                    eprintln!("FFmpeg VAAPI zero-copy import disabled; using bounded NV12 CPU transfer");
+                    self.zero_copy_unavailable_reported = true;
+                }
                 None
             } else {
                 match map_hardware_frame_to_dmabuf(

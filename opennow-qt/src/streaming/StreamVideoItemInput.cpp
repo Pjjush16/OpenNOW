@@ -595,6 +595,29 @@ quint32 StreamVideoItem::keyIdentity(const QKeyEvent *event) const
     return virtualKey != 0 ? virtualKey : static_cast<quint32>(event->key());
 }
 
+void StreamVideoItem::inputMethodEvent(QInputMethodEvent *event)
+{
+    if (!m_captureActive || !m_inputEnabled || !s_nativeRuntime
+        || !s_nativeRuntime->inputAllowed()) {
+        event->ignore();
+        return;
+    }
+    event->accept();
+    const auto text = event->commitString();
+    if (text.isEmpty())
+        return;
+    if (text.size() > OPENNOW_STREAMER_MAX_TEXT_BYTES || !text.isValidUtf16()
+        || text.contains(QChar::Null)) {
+        emit clipboardPasteFailed();
+        return;
+    }
+    const auto utf8 = text.toUtf8();
+    if (utf8.isEmpty() || utf8.size() > OPENNOW_STREAMER_MAX_TEXT_BYTES
+        || s_nativeRuntime->submitText(utf8) != OPENNOW_STREAMER_OK) {
+        emit clipboardPasteFailed();
+    }
+}
+
 void StreamVideoItem::keyPressEvent(QKeyEvent *event)
 {
     const bool localRecovery = m_usesMacPointerCapture && m_relativeMouse && m_inputEnabled

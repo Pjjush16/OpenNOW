@@ -4,6 +4,7 @@ use std::os::fd::AsRawFd;
 
 use crate::{VaapiColorSupport, VideoCodec};
 
+const VA_PROFILE_H264_HIGH: c_int = 7;
 const VA_PROFILE_HEVC_MAIN: c_int = 17;
 const VA_PROFILE_HEVC_MAIN10: c_int = 18;
 const VA_PROFILE_AV1_PROFILE0: c_int = 32;
@@ -35,6 +36,9 @@ pub(crate) enum VaapiDepth {
 
 impl VaapiDepth {
     pub(crate) fn query(self, codec: VideoCodec) -> Option<(c_int, u32)> {
+        if codec == VideoCodec::H264 && matches!(self, Self::TenBit420) {
+            return None;
+        }
         let queries = color_queries(codec)?;
         Some(match self {
             Self::EightBit420 => queries[0],
@@ -163,7 +167,10 @@ fn select_device(
 
 pub(crate) const fn color_queries(codec: VideoCodec) -> Option<[(c_int, u32); 2]> {
     match codec {
-        VideoCodec::H264 => None,
+        VideoCodec::H264 => Some([
+            (VA_PROFILE_H264_HIGH, VA_RT_FORMAT_YUV420),
+            (VA_PROFILE_H264_HIGH, VA_RT_FORMAT_YUV420_10),
+        ]),
         VideoCodec::H265 => Some([
             (VA_PROFILE_HEVC_MAIN, VA_RT_FORMAT_YUV420),
             (VA_PROFILE_HEVC_MAIN10, VA_RT_FORMAT_YUV420_10),
@@ -184,7 +191,8 @@ pub(crate) fn color_support_from(
     };
     VaapiColorSupport {
         eight_bit_420: supported(eight.0, eight.1),
-        ten_bit_420: supported(ten.0, ten.1),
+        // H.264 Main10 is not part of the stream profiles OpenNOW negotiates.
+        ten_bit_420: codec != VideoCodec::H264 && supported(ten.0, ten.1),
     }
 }
 
@@ -201,7 +209,7 @@ pub(crate) fn color_support(codec: VideoCodec) -> VaapiColorSupport {
                     answers[index].set(true);
                 }
             }
-            Some(answers.iter().all(|answer| answer.get()))
+            Some(answers.iter().any(|answer| answer.get()))
         });
     }
     color_support_from(codec, |profile, rt_format| {
