@@ -30,10 +30,16 @@ mod transport_diagnostics;
 use color::announce_color_lines;
 use negotiation::{negotiated_announce, offered_bool, recovery_policy};
 
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(35);
-// DESCRIBE alone can take 14-20 seconds on some GFN seats. The old 20-second
-// request/startup budget tore the session down before the media ingress could
-// receive its first frame. Keep a distinct budget for the whole NVST startup.
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(40);
+// DESCRIBE alone can take 14-20 seconds on some GFN seats, and a lossy
+// international route can push a single RTSPS request past 35 seconds. Give
+// each request a 40-second response budget; the whole NVST startup keeps a
+// separate, larger budget so several slow requests do not tear down a seat
+// that is still coming up.
+// TCP + TLS handshake on a 200 ms, lossy route can exceed the generic
+// 5-second signaling budget and surface as nvst-connect-timeout. NVST gets its
+// own 40-second connect budget; WebRTC signaling keeps the short one.
+const NVST_CONNECT_TIMEOUT: Duration = Duration::from_secs(40);
 const NVST_STARTUP_TIMEOUT: Duration = Duration::from_secs(120);
 // A rig whose video streamer is still starting answers SETUP with 200 but no
 // Transport peer yet. Re-sweep on a bounded pace then instead of failing in
@@ -578,7 +584,7 @@ impl RtspClient {
         startup.check()?;
         let deadline = startup
             .deadline
-            .min(Instant::now() + signaling_io::CONNECT_TIMEOUT);
+            .min(Instant::now() + NVST_CONNECT_TIMEOUT);
         let (wss, target) = rtsp_endpoint_urls(endpoint)?;
         let mut request = wss
             .into_client_request()
