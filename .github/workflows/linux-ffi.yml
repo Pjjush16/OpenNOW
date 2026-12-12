@@ -1,0 +1,43 @@
+name: Linux FFI only
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libva-dev libva-drm2 libdrm-dev \
+            nasm yasm clang cmake
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build patched FFI library
+        working-directory: native/opennow-streamer
+        run: |
+          cargo build --release --locked --package opennow-streamer-ffi \
+            --features linux-ffmpeg-bundled,linux-vaapi
+
+      - name: Verify and package
+        run: |
+          test -s native/opennow-streamer/target/release/libopennow_streamer_ffi.so
+          mkdir -p dist
+          cp native/opennow-streamer/target/release/libopennow_streamer_ffi.so dist/
+          sha256sum dist/libopennow_streamer_ffi.so > dist/SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opennow-ffi-linux-x64
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
