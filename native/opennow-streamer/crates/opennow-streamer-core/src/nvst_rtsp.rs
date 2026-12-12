@@ -30,11 +30,11 @@ mod transport_diagnostics;
 use color::announce_color_lines;
 use negotiation::{negotiated_announce, offered_bool, recovery_policy};
 
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(20);
-// DESCRIBE alone can take 14-18 seconds on some GFN seats. The old 20-second
-// total budget tore the session down before the media ingress could receive
-// its first frame. Keep a distinct budget for the whole NVST startup path.
-const NVST_STARTUP_TIMEOUT: Duration = Duration::from_secs(75);
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(35);
+// DESCRIBE alone can take 14-20 seconds on some GFN seats. The old 20-second
+// request/startup budget tore the session down before the media ingress could
+// receive its first frame. Keep a distinct budget for the whole NVST startup.
+const NVST_STARTUP_TIMEOUT: Duration = Duration::from_secs(120);
 // A rig whose video streamer is still starting answers SETUP with 200 but no
 // Transport peer yet. Re-sweep on a bounded pace then instead of failing in
 // under a second; pure rejections still fail immediately. Worst case adds 9s
