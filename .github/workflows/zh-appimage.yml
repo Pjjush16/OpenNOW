@@ -102,6 +102,7 @@ jobs:
             --output build/appimage-runtime-x86_64
           chmod +x build/linuxdeploy-*.AppImage
           cp -a "$QT_ROOT_DIR"/lib/libQt6*.so* build/AppDir/usr/lib/
+          rm -rf "$QT_ROOT_DIR/plugins/sqldrivers"
           install -Dm644 opennow-qt/packaging/opennow-vaapi-hook.sh build/AppDir/apprun-hooks/opennow-vaapi-hook.sh
           for library in libva libva-drm; do
             install -Dm644 "$(pkg-config --variable=libdir "$library")/$library.so.2" "build/AppDir/usr/lib/libva-fallback/$library.so.2"
