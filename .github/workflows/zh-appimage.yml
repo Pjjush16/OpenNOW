@@ -47,6 +47,7 @@ jobs:
           cmake -S opennow-qt -B build/opennow-qt-release -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR:$RUNNER_TEMP/SDL-install" \
+            -DSDL3_DIR="$RUNNER_TEMP/SDL-install/lib/cmake/SDL3" \
             -DOPENNOW_BUILD_VERSION=1.0.7-nightly.1.1 \
             -DCMAKE_INSTALL_PREFIX="$PWD/build/AppDir/usr"
 
