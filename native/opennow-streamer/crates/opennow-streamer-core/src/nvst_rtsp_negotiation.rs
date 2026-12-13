@@ -61,6 +61,46 @@ pub(super) fn recovery_policy(sdp: &str) -> NvstRecoveryPolicy {
     }
 }
 
+/// Raises the negotiated starting bitrate to the client's requested floor.
+///
+/// DESCRIBE may offer a conservative `initialBitrateKbps` (often 1 Mbps) even
+/// when the client offered a much higher ceiling. The official client starts
+/// near the requested profile; accepting that lower value silently defeats the
+/// configured maximum and leaves `drc.enable:0` with no way to climb back. This
+/// never exceeds the ceiling already present in ANNOUNCE.
+pub(super) fn raise_initial_bitrate(announce: &str, floor_kbps: u32) -> String {
+    let ceiling = offered_u32(announce, "vqos[0].bw.maximumBitrateKbps").unwrap_or(floor_kbps);
+    let floor = floor_kbps.min(ceiling);
+    let initial = offered_u32(announce, "video[0].initialBitrateKbps")
+        .unwrap_or(floor)
+        .max(floor)
+        .min(ceiling);
+    let peak = offered_u32(announce, "video[0].initialPeakBitrateKbps")
+        .unwrap_or(initial)
+        .max(initial)
+        .min(ceiling);
+    opennow_streamer_protocol::log::log_line(
+        "INFO",
+        "transport",
+        &format!(
+            "bitrate-floor requestedKbps={floor_kbps} initialKbps={initial} peakKbps={peak} ceilingKbps={ceiling}"
+        ),
+    );
+    set_session_attributes(
+        announce,
+        vec![
+            (
+                "video[0].initialBitrateKbps".to_owned(),
+                initial.to_string(),
+            ),
+            (
+                "video[0].initialPeakBitrateKbps".to_owned(),
+                peak.to_string(),
+            ),
+        ],
+    )
+}
+
 pub(super) fn negotiated_announce(
     announce: &str,
     describe: &str,
@@ -409,6 +449,45 @@ mod tests {
                 "v=0\r\n||;;a=x-nv-video[0].videoSplitEncodeStripsPerFrame:64\r\n"
             )
             .is_empty()
+        );
+    }
+
+    #[test]
+    fn requested_bitrate_floor_raises_the_negotiated_initial_rate() {
+        let announce = "v=0\r\n\
+            a=x-nv-video[0].initialBitrateKbps:1000\r\n\
+            a=x-nv-video[0].initialPeakBitrateKbps:1000\r\n\
+            a=x-nv-vqos[0].bw.maximumBitrateKbps:40000\r\n\
+            t=0 0\r\n";
+
+        let raised = raise_initial_bitrate(announce, 15000);
+        assert_eq!(
+            sdp_attribute(&raised, "video[0].initialBitrateKbps").as_deref(),
+            Some("15000")
+        );
+        assert_eq!(
+            sdp_attribute(&raised, "video[0].initialPeakBitrateKbps").as_deref(),
+            Some("15000")
+        );
+
+        let capped = raise_initial_bitrate(announce, 90000);
+        assert_eq!(
+            sdp_attribute(&capped, "video[0].initialBitrateKbps").as_deref(),
+            Some("40000")
+        );
+
+        let already_higher = "v=0\r\n\
+            a=x-nv-video[0].initialBitrateKbps:20000\r\n\
+            a=x-nv-video[0].initialPeakBitrateKbps:20000\r\n\
+            a=x-nv-vqos[0].bw.maximumBitrateKbps:40000\r\n\
+            t=0 0\r\n";
+        assert_eq!(
+            sdp_attribute(
+                &raise_initial_bitrate(already_higher, 15000),
+                "video[0].initialBitrateKbps"
+            )
+            .as_deref(),
+            Some("20000")
         );
     }
 

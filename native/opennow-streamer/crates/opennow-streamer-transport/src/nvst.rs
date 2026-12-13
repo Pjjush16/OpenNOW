@@ -99,6 +99,10 @@ const NACK_RETRY_INTERVAL: Duration = Duration::from_millis(4);
 const MAX_NACK_REPORTS_PER_TICK: usize = 8;
 const DEFAULT_NACK_RTT: Duration = Duration::from_millis(30);
 const NACK_TRACKING_TIMEOUT: Duration = Duration::from_millis(52);
+/// A retransmission needs at least one RTT, plus headroom for jitter and the
+/// server's send tick. Keep the old 52 ms behavior when no RTT sample exists.
+const RECOVERY_TIMEOUT_MARGIN: Duration = Duration::from_millis(30);
+const MAX_RECOVERY_TIMEOUT: Duration = Duration::from_millis(400);
 const MAX_NACK_ATTEMPTS: u8 = 3;
 const RFI_BACKSTOP_TIMEOUT: Duration = Duration::from_millis(250);
 const IDR_RETRY_INTERVAL: Duration = Duration::from_millis(100);
@@ -978,6 +982,16 @@ impl NvstFeedbackState {
         timing.jitter += (delta - timing.jitter) / 16.0;
     }
 
+    fn recovery_timeout(&self, now: Instant) -> Duration {
+        self.ping(now)
+            .map(|rtt| {
+                rtt.saturating_add(RECOVERY_TIMEOUT_MARGIN)
+                    .max(NACK_TRACKING_TIMEOUT)
+                    .min(MAX_RECOVERY_TIMEOUT)
+            })
+            .unwrap_or(NACK_TRACKING_TIMEOUT)
+    }
+
     pub fn request_keyframe(&self) {
         self.keyframe_needed.store(true, Ordering::Release);
     }
@@ -986,13 +1000,12 @@ impl NvstFeedbackState {
         if first_missing_index > last_missing_index {
             return;
         }
+        let timeout = self.recovery_timeout(now);
         let mut pending = self
             .pending_nacks
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        pending.retain(|_, packet| {
-            now.saturating_duration_since(packet.requested_at) < NACK_TRACKING_TIMEOUT
-        });
+        pending.retain(|_, packet| now.saturating_duration_since(packet.requested_at) < timeout);
         for index in first_missing_index..=last_missing_index {
             if pending.contains_key(&index) {
                 continue;
@@ -1324,13 +1337,14 @@ impl NvstFeedbackState {
     }
 
     fn take_nack(&self, now: Instant, retry_rtt: Option<Duration>) -> Option<(u64, u64)> {
+        let timeout = self.recovery_timeout(now);
         let (retry_interval, max_attempts) =
             retry_rtt.map_or((NACK_RETRY_INTERVAL, MAX_NACK_ATTEMPTS), |rtt| {
                 let attempts = if rtt.is_zero() {
                     MAX_NACK_ATTEMPTS
                 } else {
-                    (NACK_TRACKING_TIMEOUT.as_nanos() / rtt.as_nanos())
-                        .clamp(1, u128::from(MAX_NACK_ATTEMPTS)) as u8
+                    (timeout.as_nanos() / rtt.as_nanos()).clamp(1, u128::from(MAX_NACK_ATTEMPTS))
+                        as u8
                 };
                 (rtt.saturating_add(NACK_RETRY_INTERVAL), attempts)
             });
@@ -1338,9 +1352,7 @@ impl NvstFeedbackState {
             .pending_nacks
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        pending.retain(|_, packet| {
-            now.saturating_duration_since(packet.requested_at) < NACK_TRACKING_TIMEOUT
-        });
+        pending.retain(|_, packet| now.saturating_duration_since(packet.requested_at) < timeout);
         let eligible = |packet: &PendingNack| {
             packet.attempts < max_attempts
                 && packet.last_sent_at.is_none_or(|last_sent| {
@@ -3678,6 +3690,7 @@ struct RtpReorderBuffer {
     packets: BTreeMap<u64, RtpPacket>,
     max_packets: usize,
     gap_wait: Option<(u64, Instant)>,
+    dequeue_timeout: Duration,
 }
 
 struct ReorderResult {
@@ -3697,7 +3710,12 @@ impl RtpReorderBuffer {
             packets: BTreeMap::new(),
             max_packets,
             gap_wait: None,
+            dequeue_timeout: MJOLNIR_REORDER_DEQUEUE_TIMEOUT,
         }
+    }
+
+    fn set_dequeue_timeout(&mut self, timeout: Duration) {
+        self.dequeue_timeout = timeout;
     }
 
     fn reset(&mut self) {
@@ -3782,8 +3800,7 @@ impl RtpReorderBuffer {
             let gap_exceeded_window = first_available.saturating_sub(expected)
                 >= self.max_packets as u64
                 || self.packets.len() >= self.max_packets;
-            let gap_timed_out =
-                now.saturating_duration_since(gap_started) >= MJOLNIR_REORDER_DEQUEUE_TIMEOUT;
+            let gap_timed_out = now.saturating_duration_since(gap_started) >= self.dequeue_timeout;
             if !gap_exceeded_window && !gap_timed_out {
                 break;
             }
@@ -4288,6 +4305,7 @@ struct FecReorderBuffer {
     blocks: BTreeMap<u64, FecBlock>,
     completed_through: Option<u64>,
     shard_len: usize,
+    dequeue_timeout: Duration,
 }
 
 impl FecReorderBuffer {
@@ -4296,7 +4314,12 @@ impl FecReorderBuffer {
             blocks: BTreeMap::new(),
             completed_through: None,
             shard_len: video_packet_size + NVST_FEC_RTP_HEADER_ALLOWANCE,
+            dequeue_timeout: MJOLNIR_REORDER_DEQUEUE_TIMEOUT,
         }
+    }
+
+    fn set_dequeue_timeout(&mut self, timeout: Duration) {
+        self.dequeue_timeout = timeout;
     }
 
     fn reset(&mut self) {
@@ -4404,7 +4427,7 @@ impl FecReorderBuffer {
             if let Some(expected) = self.completed_through
                 && base > expected
             {
-                if now.saturating_duration_since(head.arrived_at) < MJOLNIR_REORDER_DEQUEUE_TIMEOUT
+                if now.saturating_duration_since(head.arrived_at) < self.dequeue_timeout
                     && base.saturating_sub(expected) < MAX_REORDER_WINDOW as u64
                     && self.blocks.len() < MAX_PENDING_FEC_BLOCKS
                 {
@@ -4473,7 +4496,7 @@ impl FecReorderBuffer {
                 .blocks
                 .last_key_value()
                 .map_or(0, |(&last_base, _)| last_base.saturating_sub(base));
-            if now.saturating_duration_since(stalled_since) < MJOLNIR_REORDER_DEQUEUE_TIMEOUT
+            if now.saturating_duration_since(stalled_since) < self.dequeue_timeout
                 && block_span < MAX_REORDER_WINDOW as u64
                 && self.blocks.len() < MAX_PENDING_FEC_BLOCKS
             {
@@ -4795,6 +4818,12 @@ impl NvstVideoReceiver {
         }
     }
 
+    fn update_recovery_timeouts(&mut self, now: Instant) {
+        let timeout = self.config.feedback.recovery_timeout(now);
+        self.reorder.set_dequeue_timeout(timeout);
+        self.fec_reorder.set_dequeue_timeout(timeout);
+    }
+
     pub fn process_datagram(
         &mut self,
         source: SocketAddr,
@@ -4821,6 +4850,7 @@ impl NvstVideoReceiver {
             }
             NvstReceiverState::Running => {}
         }
+        self.update_recovery_timeouts(now);
         let packet = match self.srtp.unprotect(datagram) {
             Ok(packet) => packet,
             Err(reason) => {
@@ -4915,6 +4945,7 @@ impl NvstVideoReceiver {
         if self.state != NvstReceiverState::Running {
             return Vec::new();
         }
+        self.update_recovery_timeouts(now);
         self.frame_invalidation
             .poll_backstop(now, RFI_BACKSTOP_TIMEOUT, &self.config.feedback);
         let reordered = self.reorder.poll_deadline(now);
@@ -13588,6 +13619,26 @@ mod tests {
                 .as_slice(),
             [NvstReceiveEvent::Dropped(NvstDropReason::ReplayRejected)]
         ));
+    }
+
+    #[test]
+    fn recovery_timeout_follows_rtt_and_keeps_the_52ms_default() {
+        let feedback = NvstFeedbackState::default();
+        let now = Instant::now();
+        assert_eq!(feedback.recovery_timeout(now), NACK_TRACKING_TIMEOUT);
+
+        feedback.publish_ping(false, now, Duration::from_millis(190));
+        assert_eq!(
+            feedback.recovery_timeout(now),
+            Duration::from_millis(220),
+            "one RTT plus 30 ms margin"
+        );
+        feedback.publish_ping(false, now, Duration::from_millis(500));
+        assert_eq!(
+            feedback.recovery_timeout(now),
+            MAX_RECOVERY_TIMEOUT,
+            "the window is bounded so a pathological RTT cannot stall recovery forever"
+        );
     }
 
     #[test]

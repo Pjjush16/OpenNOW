@@ -719,6 +719,8 @@
   "desktopRenewControls": {
     "scrollForMore": "Scroll for more",
     "maximumRequestedBitrate": "Maximum requested bitrate",
+    "bitrateFloor": "Bitrate floor",
+    "bitrateFloorDescription": "Lowest starting bitrate requested from the server. Higher values can improve clarity, but only if your link can sustain them.",
     "1AvailableEscCloses": "%1 available · Esc closes",
     "fitsMonitor": "Fits monitor",
     "noResolutionsMatchThisMonitor": "No resolutions match this monitor",

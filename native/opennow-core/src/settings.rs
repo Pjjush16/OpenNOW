@@ -631,6 +631,7 @@ impl SettingsStore {
         );
         clamp_integer(&mut self.values, "fps", 30, 360, 60);
         clamp_bitrate_mbps(&mut self.values);
+        clamp_min_bitrate_mbps(&mut self.values);
         clamp_integer(&mut self.values, "windowWidth", 960, 7680, 1400);
         clamp_integer(&mut self.values, "windowHeight", 540, 4320, 900);
         clamp_integer(&mut self.values, "recordingFps", 30, 60, 30);
@@ -995,6 +996,31 @@ fn clamp_bitrate_mbps(values: &mut Map<String, Value>) {
             .unwrap_or_else(|| Value::from(75))
     };
     values.insert("maxBitrateMbps".to_owned(), stored);
+}
+
+fn clamp_min_bitrate_mbps(values: &mut Map<String, Value>) {
+    // The floor is a client request, not a hard network guarantee. Keep it at
+    // or below the configured ceiling so the ANNOUNCE never carries a
+    // contradictory pair.
+    let ceiling = values
+        .get("maxBitrateMbps")
+        .and_then(Value::as_f64)
+        .filter(|value| value.is_finite())
+        .unwrap_or(75.0);
+    let raw = values
+        .get("minBitrateMbps")
+        .and_then(Value::as_f64)
+        .filter(|value| value.is_finite())
+        .unwrap_or(10.0);
+    let value = (raw.clamp(0.22, ceiling) * 100.0).round() / 100.0;
+    let stored = if (value - value.round()).abs() < 1e-9 {
+        Value::from(value.round() as i64)
+    } else {
+        serde_json::Number::from_f64(value)
+            .map(Value::Number)
+            .unwrap_or_else(|| Value::from(1))
+    };
+    values.insert("minBitrateMbps".to_owned(), stored);
 }
 
 fn clamp_number(
@@ -1413,7 +1439,7 @@ fn defaults() -> Map<String, Value> {
         "onboardingCompleted":false,
         "resolution":"1920x1080", "aspectRatio":"16:9", "posterSizeScale":1.05,
         "fps":60, "frameGeneration":"off", "frameGenerationMode":"off", "frameGenerationTargetFps":0, "frameGenerationDisplayHz":0, "frameGenerationProfiles":{}, "upscaling":"off", "upscalingSharpness":10, "upscalingDenoise":0,
-        "maxBitrateMbps":75, "saveBandwidth":false, "recordingBitrateMbps":null,
+        "maxBitrateMbps":75, "minBitrateMbps":10, "saveBandwidth":false, "recordingBitrateMbps":null,
         "recordingResolution":"720p", "recordingFps":30, "streamClientMode":"native",
         "replayBufferEnabled":false, "replayBufferSeconds":30, "replayBufferMemoryMiB":256,
         "nativeVideoBackend":"auto", "nativeStreamerExecutablePath":"", "audioOutputDevice":"",
@@ -3419,7 +3445,10 @@ mod tests {
         let clamped_bitrate = store.set("maxBitrateMbps", json!(0.1)).unwrap();
         assert!((clamped_bitrate.as_f64().unwrap() - 0.22).abs() < 0.001);
         assert_eq!(store.set("maxBitrateMbps", json!(27)).unwrap(), json!(27));
+        assert_eq!(store.set("minBitrateMbps", json!(30)).unwrap(), json!(27));
+        assert_eq!(store.all()["minBitrateMbps"], json!(27));
         assert_eq!(store.set("maxBitrateMbps", json!(200)).unwrap(), json!(200));
+        assert_eq!(store.set("minBitrateMbps", json!(100)).unwrap(), json!(100));
         assert_eq!(
             store.set("launchInConsoleMode", json!(false)).unwrap(),
             json!(false)

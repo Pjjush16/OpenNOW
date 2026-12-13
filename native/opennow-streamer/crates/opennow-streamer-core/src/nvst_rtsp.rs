@@ -582,9 +582,7 @@ impl RtspClient {
         startup: StartupBudget,
     ) -> Result<(Self, String), NvstRtspError> {
         startup.check()?;
-        let deadline = startup
-            .deadline
-            .min(Instant::now() + NVST_CONNECT_TIMEOUT);
+        let deadline = startup.deadline.min(Instant::now() + NVST_CONNECT_TIMEOUT);
         let (wss, target) = rtsp_endpoint_urls(endpoint)?;
         let mut request = wss
             .into_client_request()
@@ -1511,31 +1509,34 @@ fn prepare_on_endpoint(
         ),
     );
 
-    let effective_announce = negotiated_announce(
-        &build_announce(
-            context,
-            AnnounceParams {
-                stream,
-                key: handoff["srtpAesKeyHex"].as_str().unwrap_or_default(),
-                key_id,
-                port: client_port,
-                address: &local_address,
-                ufrag: handoff["localIceUsernameFragment"]
-                    .as_str()
-                    .unwrap_or_default(),
-                password: handoff["localIcePassword"].as_str().unwrap_or_default(),
-                fingerprint: handoff["localDtlsFingerprint"].as_str().unwrap_or_default(),
-                video_port: video_peer_port,
-                video_packet_size,
-                rtcp_on_sctp,
-                microphone_available,
-                qos_timings_v5: video_qos_offers.uses_v5_timings(),
-                unified_socket,
-            },
-        ),
-        &describe.body,
-        &mut handoff,
-    )?;
+    let effective_announce = negotiation::raise_initial_bitrate(
+        &negotiated_announce(
+            &build_announce(
+                context,
+                AnnounceParams {
+                    stream,
+                    key: handoff["srtpAesKeyHex"].as_str().unwrap_or_default(),
+                    key_id,
+                    port: client_port,
+                    address: &local_address,
+                    ufrag: handoff["localIceUsernameFragment"]
+                        .as_str()
+                        .unwrap_or_default(),
+                    password: handoff["localIcePassword"].as_str().unwrap_or_default(),
+                    fingerprint: handoff["localDtlsFingerprint"].as_str().unwrap_or_default(),
+                    video_port: video_peer_port,
+                    video_packet_size,
+                    rtcp_on_sctp,
+                    microphone_available,
+                    qos_timings_v5: video_qos_offers.uses_v5_timings(),
+                    unified_socket,
+                },
+            ),
+            &describe.body,
+            &mut handoff,
+        )?,
+        requested_bitrate_floor_kbps(&context.settings) as u32,
+    );
     let announce_body = omit_server_announce_attributes(&effective_announce, &describe.body);
     Ok(PreparedNvstRtspSession {
         control_ping: NvstControlPing::default(),
@@ -1595,6 +1596,17 @@ fn advertised_bitrate_kbps(settings: &Value) -> u64 {
         .unwrap_or(75.0)
         .clamp(0.22, MAX_STREAM_BITRATE_MBPS as f64);
     (mbps * 1000.0).round() as u64
+}
+
+fn requested_bitrate_floor_kbps(settings: &Value) -> u64 {
+    let ceiling = advertised_bitrate_kbps(settings);
+    let mbps = settings
+        .get("minBitrateMbps")
+        .and_then(Value::as_f64)
+        .filter(|value| value.is_finite())
+        .unwrap_or(10.0)
+        .clamp(0.22, MAX_STREAM_BITRATE_MBPS as f64);
+    ((mbps * 1000.0).round() as u64).min(ceiling)
 }
 
 fn omit_server_announce_attributes(announce: &str, describe: &str) -> String {
@@ -1700,7 +1712,7 @@ fn build_announce(context: &SessionContext, params: AnnounceParams<'_>) -> Strin
     let (width, height) = resolution(context);
     let fps = negotiated_fps(context);
     let bitrate = advertised_bitrate_kbps(&context.settings);
-    let minimum_bitrate = bitrate.min(1_000);
+    let minimum_bitrate = requested_bitrate_floor_kbps(&context.settings);
     let codec = negotiated_codec(context);
     let format = if codec.eq_ignore_ascii_case("AV1") {
         2
