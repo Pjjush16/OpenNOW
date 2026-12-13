@@ -11,6 +11,8 @@ Dialog {
     required property var selector
     required property var settingsStore
     property string selectedZoneId: ""
+    property string preference: "queue"
+    readonly property string preferenceLabel: preferenceMenu.labelFor(root.preference)
     readonly property bool compact: height < DesktopTokens.px(600)
     readonly property var selectedLocation: selector.locations.find(item => item.zoneId === selectedZoneId) || null
     readonly property bool higherLatency: {
@@ -22,6 +24,13 @@ Dialog {
         const hide = dontShow.checked
         selector.choose(zoneId)
         if (hide && !selector.opened) settingsStore.setSetting("hideQueueSelector", true)
+    }
+
+    function setPreference(value) {
+        root.preference = String(value)
+        selector.preference = root.preference
+        settingsStore.setSetting("serverSelectionPreference", root.preference)
+        root.selectedZoneId = selector.preferredZoneId
     }
 
     function waitLabel(etaMs) {
@@ -42,7 +51,9 @@ Dialog {
     visible: selector.opened
     onOpened: {
         dontShow.checked = false
-        selectedZoneId = ""
+        preference = String(settingsStore.valueSetting("serverSelectionPreference", "queue"))
+        selector.preference = preference
+        selectedZoneId = selector.preferredZoneId
         defaultButton.forceActiveFocus()
     }
     onClosed: if (selector.opened) selector.dismiss()
@@ -54,8 +65,8 @@ Dialog {
 
     Connections {
         target: root.selector
-        function onLocationsChanged() { root.selectedZoneId = "" }
-        function onRecommendedZoneIdChanged() { root.selectedZoneId = root.selector.recommendedZoneId }
+        function onLocationsChanged() { root.selectedZoneId = root.selector.preferredZoneId }
+        function onPreferredZoneIdChanged() { root.selectedZoneId = root.selector.preferredZoneId }
     }
 
     contentItem: Item {
@@ -87,6 +98,22 @@ Dialog {
                         font.family: DesktopTokens.bodyFont
                         font.pixelSize: DesktopTokens.bodySize
                     }
+                }
+                DesktopSettingsButton {
+                    id: preferenceButton
+                    objectName: "queueSelectorPreferenceDialog"
+                    text: root.preferenceLabel
+                    menu: true
+                    Accessible.name: qsTr("Server preference: %1").arg(root.preferenceLabel)
+                    onClicked: preferenceMenu.open()
+                }
+                ServerPreferenceMenu {
+                    id: preferenceMenu
+                    parent: preferenceButton
+                    x: preferenceButton.width - width
+                    y: preferenceButton.height + DesktopTokens.px(4)
+                    preference: root.preference
+                    onSelected: value => root.setPreference(value)
                 }
                 DesktopSettingsButton {
                     objectName: "queueSelectorCancel"
@@ -162,7 +189,7 @@ Dialog {
                     boundsBehavior: Flickable.StopAtBounds
                     spacing: DesktopTokens.px(8)
                     visible: !root.selector.loading && root.selector.error === ""
-                    model: root.selector.locations
+                    model: root.selector.orderedLocations
                     ScrollBar.vertical: ScrollBar {}
                     delegate: ItemDelegate {
                         id: option
@@ -211,8 +238,8 @@ Dialog {
                                     font.pixelSize: DesktopTokens.smallSize
                                 }
                                 Text {
-                                    visible: option.modelData.zoneId === root.selector.recommendedZoneId
-                                    text: qsTr("Recommended")
+                                    visible: option.modelData.zoneId === root.selector.preferredZoneId
+                                    text: qsTr("Preferred")
                                     color: DesktopTokens.focus
                                     font.family: DesktopTokens.bodyFont
                                     font.pixelSize: DesktopTokens.smallSize

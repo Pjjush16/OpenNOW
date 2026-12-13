@@ -175,7 +175,14 @@
     "error": "无法加载队列信息。你仍可使用默认区域。",
     "empty": "没有可用的队列信息。你仍可使用默认区域。",
     "setting": "免费档排队选择器",
-    "settingDescription": "启动游戏前比较队列和延迟"
+    "settingDescription": "启动游戏前比较队列和延迟",
+    "preference": "选服偏好",
+    "preferenceAccessible": "选服偏好：%1",
+    "preferenceHint": "控制免费档服务器列表的排序和默认选中的服务器",
+    "preferenceQueue": "排队优先",
+    "preferenceLatency": "延迟优先",
+    "preferenceBalanced": "均衡",
+    "preferred": "优先"
   },
   "commandSearch": {
     "signIn": "登录后搜索游戏。",

@@ -175,7 +175,14 @@
     "error": "Queue information could not be loaded. You can still use your default region.",
     "empty": "No queue information is available. You can still use your default region.",
     "setting": "Free-tier queue selector",
-    "settingDescription": "Compare queues and latency before launching a game"
+    "settingDescription": "Compare queues and latency before launching a game",
+    "preference": "Server preference",
+    "preferenceAccessible": "Server preference: %1",
+    "preferenceHint": "Controls how the free-tier server list is ordered and which server is selected by default",
+    "preferenceQueue": "Queue first",
+    "preferenceLatency": "Latency first",
+    "preferenceBalanced": "Balanced",
+    "preferred": "Preferred"
   },
   "commandSearch": {
     "signIn": "Sign in to search games.",

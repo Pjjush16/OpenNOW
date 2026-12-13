@@ -19,7 +19,58 @@ QtObject {
     property string requestId: ""
     property var locations: []
     property string recommendedZoneId: ""
+    property string preference: "queue"
     property string error: ""
+
+    function numeric(value, fallback) {
+        const parsed = Number(value)
+        return Number.isFinite(parsed) ? parsed : fallback
+    }
+
+    readonly property var orderedLocations: {
+        const source = locations || []
+        if (!source.length) return []
+        const items = source.slice()
+        const queues = items.map(item => numeric(item.queuePosition, NaN)).filter(Number.isFinite)
+        const pings = items.map(item => item.pingMs === null || item.pingMs === undefined ? NaN : Number(item.pingMs)).filter(Number.isFinite)
+        const queueMin = queues.length ? Math.min.apply(null, queues) : 0
+        const queueMax = queues.length ? Math.max.apply(null, queues) : 0
+        const pingMin = pings.length ? Math.min.apply(null, pings) : 0
+        const pingMax = pings.length ? Math.max.apply(null, pings) : 0
+        function queueOf(item) { return numeric(item.queuePosition, Number.MAX_SAFE_INTEGER) }
+        function pingOf(item) {
+            return item.pingMs === null || item.pingMs === undefined
+                ? Number.MAX_SAFE_INTEGER : numeric(item.pingMs, Number.MAX_SAFE_INTEGER)
+        }
+        function balancedScore(item) {
+            const queue = numeric(item.queuePosition, NaN)
+            const ping = item.pingMs === null || item.pingMs === undefined ? NaN : Number(item.pingMs)
+            const queueScore = Number.isFinite(queue)
+                ? (queueMax === queueMin ? 0 : (queue - queueMin) / (queueMax - queueMin)) : 1
+            const pingScore = Number.isFinite(ping)
+                ? (pingMax === pingMin ? 0 : (ping - pingMin) / (pingMax - pingMin)) : 1
+            return queueScore * 0.55 + pingScore * 0.45
+        }
+        items.sort((left, right) => {
+            if (root.preference === "latency") {
+                if (pingOf(left) !== pingOf(right)) return pingOf(left) - pingOf(right)
+                return queueOf(left) - queueOf(right)
+            }
+            if (root.preference === "balanced") {
+                const leftScore = balancedScore(left)
+                const rightScore = balancedScore(right)
+                if (leftScore !== rightScore) return leftScore - rightScore
+                if (queueOf(left) !== queueOf(right)) return queueOf(left) - queueOf(right)
+                return pingOf(left) - pingOf(right)
+            }
+            if (queueOf(left) !== queueOf(right)) return queueOf(left) - queueOf(right)
+            return pingOf(left) - pingOf(right)
+        })
+        return items
+    }
+
+    readonly property string preferredZoneId: orderedLocations.length
+        ? String(orderedLocations[0].zoneId || "") : ""
     readonly property bool loading: requestId !== ""
     signal selected(var location)
     signal dismissed()

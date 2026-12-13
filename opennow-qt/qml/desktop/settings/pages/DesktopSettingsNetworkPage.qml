@@ -56,6 +56,30 @@ Column {
                 onValueChangedByUser: value => page.settingsScreen.setSetting("hideQueueSelector", !value)
             }
         }
+        DesktopSettingsRow {
+            objectName: "queueSelectorPreferenceRow"
+            visible: ShellStore.queueSelectorFreeTier
+            width: parent.width; paperStyle: true; glyph: "globe"
+            title: qsTr("Server preference")
+            description: qsTr("Controls how the free-tier server list is ordered and which server is selected by default")
+            showDivider: false
+            DesktopSettingsButton {
+                id: settingsPreferenceButton
+                objectName: "queueSelectorPreference"
+                text: settingsPreferenceMenu.labelFor(String(page.settingsScreen.valueSetting("serverSelectionPreference", "queue")))
+                menu: true
+                Accessible.name: qsTr("Server preference: %1").arg(text)
+                onClicked: settingsPreferenceMenu.open()
+            }
+            ServerPreferenceMenu {
+                id: settingsPreferenceMenu
+                parent: settingsPreferenceButton
+                x: settingsPreferenceButton.width - width
+                y: settingsPreferenceButton.height + DesktopTokens.px(4)
+                preference: String(page.settingsScreen.valueSetting("serverSelectionPreference", "queue"))
+                onSelected: value => page.settingsScreen.setSetting("serverSelectionPreference", value)
+            }
+        }
     }
     DesktopSettingsPanel {
         visible: page.awdlController.state !== MacAwdlController.Unsupported
