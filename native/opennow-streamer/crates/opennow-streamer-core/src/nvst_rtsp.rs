@@ -1712,7 +1712,7 @@ fn build_announce(context: &SessionContext, params: AnnounceParams<'_>) -> Strin
     let (width, height) = resolution(context);
     let fps = negotiated_fps(context);
     let bitrate = advertised_bitrate_kbps(&context.settings);
-    let minimum_bitrate = requested_bitrate_floor_kbps(&context.settings);
+    let minimum_bitrate = bitrate.min(1_000);
     let codec = negotiated_codec(context);
     let format = if codec.eq_ignore_ascii_case("AV1") {
         2
@@ -3345,7 +3345,7 @@ mod tests {
         assert!(sdp.contains("a=x-nv-video[0].initialBitrateKbps:200000"));
         assert!(sdp.contains("a=x-nv-video[0].initialPeakBitrateKbps:200000"));
         assert!(sdp.contains("a=x-nv-vqos[0].bw.maximumBitrateKbps:200000"));
-        assert!(sdp.contains("a=x-nv-vqos[0].bw.minimumBitrateKbps:1000"));
+        assert!(sdp.contains("a=x-nv-vqos[0].bw.minimumBitrateKbps:1000\r\n"));
     }
 
     #[test]
@@ -3373,7 +3373,7 @@ mod tests {
         );
         assert!(sdp.contains("a=x-nv-video[0].initialBitrateKbps:220"));
         assert!(sdp.contains("a=x-nv-vqos[0].bw.maximumBitrateKbps:220"));
-        assert!(sdp.contains("a=x-nv-vqos[0].bw.minimumBitrateKbps:220"));
+        assert!(sdp.contains("a=x-nv-vqos[0].bw.minimumBitrateKbps:220\r\n"));
     }
 
     #[test]
