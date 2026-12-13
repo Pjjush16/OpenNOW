@@ -43,7 +43,9 @@ Column {
             objectName: "cloudOwnershipRemove"
             visible: root.owned
             enabled: !ShellStore.cloudMutationBusy
-            text: qsTr("Remove %1 ownership").arg(root.variant ? DesktopTokens.storeLabel(root.variant.store) : "")
+            readonly property bool unknownStore: Boolean(root.variant) && !DesktopTokens.storeIsKnown(root.variant.store)
+            text: unknownStore ? qsTr("Remove from library")
+                : qsTr("Remove %1 version from library").arg(root.variant ? DesktopTokens.storeLabel(root.variant.store) : "")
             onClicked: ShellStore.requestOwnershipConfirmation("remove")
         }
         DesktopButton {
@@ -99,7 +101,11 @@ Column {
                     const target = ShellStore.ownershipConfirmation
                     if (!target) return ""
                     const store = DesktopTokens.storeLabel(target.store)
-                    if (target.action === "remove") return qsTr("Remove the %1 version from your GeForce NOW library? This does not uninstall the game or revoke your license. A later store sync may restore it.").arg(store)
+                    if (target.action === "remove") {
+                        if (!DesktopTokens.storeIsKnown(target.store))
+                            return qsTr("Remove this version from your GeForce NOW library? This does not uninstall the game or revoke your license. A later store sync may restore it.")
+                        return qsTr("Remove the %1 version from your GeForce NOW library? This does not uninstall the game or revoke your license. A later store sync may restore it.").arg(store)
+                    }
                     return qsTr("This adds the %1 version to your GeForce NOW library. It does not buy the game or grant a license. You must already own it on %1.").arg(store)
                 }
             }
@@ -110,7 +116,7 @@ Column {
                 DesktopButton {
                     objectName: "cloudOwnershipConfirm"
                     primary: true
-                    text: ShellStore.ownershipConfirmation && ShellStore.ownershipConfirmation.action === "remove" ? qsTr("Remove ownership") : qsTr("Confirm existing ownership")
+                    text: ShellStore.ownershipConfirmation && ShellStore.ownershipConfirmation.action === "remove" ? qsTr("Remove from library") : qsTr("Confirm existing ownership")
                     onClicked: ShellStore.confirmOwnership()
                 }
             }

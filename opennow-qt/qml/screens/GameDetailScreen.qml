@@ -36,7 +36,9 @@ FocusScope {
             label: ShellStore.isCloudFavorite(root.game) ? qsTr("Remove from GeForce NOW favorites") : qsTr("Add to GeForce NOW favorites")})
         if (root.variantOwned) {
             options.push({value: "remove", disabled: busy,
-                label: qsTr("Remove %1 ownership").arg(ConsoleStores.label(variant.store))})
+                label: DesktopTokens.storeIsKnown(variant.store)
+                    ? qsTr("Remove %1 version from library").arg(ConsoleStores.label(variant.store))
+                    : qsTr("Remove from library")})
             if (variant.librarySelected !== true)
                 options.push({value: "select", label: qsTr("Use this store version"), disabled: busy})
         }
@@ -637,10 +639,12 @@ FocusScope {
         title: removing ? qsTr("Remove this store version?") : qsTr("Do you already own this game?")
         message: !opened ? ""
             : removing
-                ? qsTr("Remove the %1 version from your GeForce NOW library? This does not uninstall the game or revoke your license. A later store sync may restore it.").arg(ConsoleStores.label(target.store))
+                ? (DesktopTokens.storeIsKnown(target.store)
+                    ? qsTr("Remove the %1 version from your GeForce NOW library? This does not uninstall the game or revoke your license. A later store sync may restore it.").arg(ConsoleStores.label(target.store))
+                    : qsTr("Remove this version from your GeForce NOW library? This does not uninstall the game or revoke your license. A later store sync may restore it."))
                 : qsTr("This adds the %1 version to your GeForce NOW library. It does not buy the game or grant a license. You must already own it on %1.").arg(ConsoleStores.label(target.store))
         safeText: qsTr("Cancel")
-        actionText: removing ? qsTr("Remove ownership") : qsTr("Confirm existing ownership")
+        actionText: removing ? qsTr("Remove from library") : qsTr("Confirm existing ownership")
         danger: removing
         onSafeRequested: ShellStore.ownershipConfirmation = null
         onActionRequested: ShellStore.confirmOwnership()

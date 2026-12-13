@@ -119,10 +119,19 @@ QtObject {
         const key = storeKey(value)
         return key ? "qrc:/qt/qml/OpenNOW/res/icons/store-" + key + ".svg" : ""
     }
+    function storeIsKnown(value) {
+        const key = String(value || "").toUpperCase()
+        return storeKey(value) !== "" || key === "NONE"
+    }
     function storeLabel(value) {
         const labels = {steam:"Steam", epic:"Epic Games", ubisoft:"Ubisoft Connect", battlenet:"Battle.net",
             xbox:"Xbox", gog:"GOG", gaijin:"Gaijin", ea:"EA app", nvidia:"NVIDIA"}
-        return labels[storeKey(value)] || (String(value).toUpperCase() === "NONE" ? qsTr("Direct launch") : String(value))
+        const key = storeKey(value)
+        if (labels[key]) return labels[key]
+        const raw = String(value || "")
+        if (raw.toUpperCase() === "NONE") return qsTr("Direct launch")
+        if (raw.toUpperCase() === "UNKNOWN") return qsTr("Unknown store")
+        return raw
     }
     readonly property var gameFeatureKeys: ["rtx", "hdr", "reflex", "dlss"]
     function gameFeatures(game) {
