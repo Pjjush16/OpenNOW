@@ -51,7 +51,8 @@ Dialog {
     visible: selector.opened
     onOpened: {
         dontShow.checked = false
-        preference = String(settingsStore.valueSetting("serverSelectionPreference", "queue"))
+        const savedPreference = settingsStore.settings ? settingsStore.settings.serverSelectionPreference : ""
+        preference = String(savedPreference || "queue")
         selector.preference = preference
         selectedZoneId = selector.preferredZoneId
         defaultButton.forceActiveFocus()

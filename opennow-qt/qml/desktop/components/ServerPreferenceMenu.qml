@@ -20,7 +20,7 @@ Menu {
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     background: Rectangle {
         implicitWidth: root.width
-        implicitHeight: root.implicitHeight
+        implicitHeight: root.contentHeight + root.topPadding + root.bottomPadding
         radius: DesktopTokens.px(12)
         color: Theme.shell
         border.width: 1
