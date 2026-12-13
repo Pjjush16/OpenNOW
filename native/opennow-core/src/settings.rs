@@ -1011,7 +1011,7 @@ fn clamp_min_bitrate_mbps(values: &mut Map<String, Value>) {
         .get("minBitrateMbps")
         .and_then(Value::as_f64)
         .filter(|value| value.is_finite())
-        .unwrap_or(10.0);
+        .unwrap_or(5.0);
     let value = (raw.clamp(0.22, ceiling) * 100.0).round() / 100.0;
     let stored = if (value - value.round()).abs() < 1e-9 {
         Value::from(value.round() as i64)
@@ -1439,7 +1439,7 @@ fn defaults() -> Map<String, Value> {
         "onboardingCompleted":false,
         "resolution":"1920x1080", "aspectRatio":"16:9", "posterSizeScale":1.05,
         "fps":60, "frameGeneration":"off", "frameGenerationMode":"off", "frameGenerationTargetFps":0, "frameGenerationDisplayHz":0, "frameGenerationProfiles":{}, "upscaling":"off", "upscalingSharpness":10, "upscalingDenoise":0,
-        "maxBitrateMbps":75, "minBitrateMbps":10, "saveBandwidth":false, "recordingBitrateMbps":null,
+        "maxBitrateMbps":75, "minBitrateMbps":5, "saveBandwidth":false, "recordingBitrateMbps":null,
         "recordingResolution":"720p", "recordingFps":30, "streamClientMode":"native",
         "replayBufferEnabled":false, "replayBufferSeconds":30, "replayBufferMemoryMiB":256,
         "nativeVideoBackend":"auto", "nativeStreamerExecutablePath":"", "audioOutputDevice":"",

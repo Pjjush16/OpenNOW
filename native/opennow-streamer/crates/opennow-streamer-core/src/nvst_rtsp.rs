@@ -1604,7 +1604,7 @@ fn requested_bitrate_floor_kbps(settings: &Value) -> u64 {
         .get("minBitrateMbps")
         .and_then(Value::as_f64)
         .filter(|value| value.is_finite())
-        .unwrap_or(10.0)
+        .unwrap_or(5.0)
         .clamp(0.22, MAX_STREAM_BITRATE_MBPS as f64);
     ((mbps * 1000.0).round() as u64).min(ceiling)
 }
@@ -1712,7 +1712,7 @@ fn build_announce(context: &SessionContext, params: AnnounceParams<'_>) -> Strin
     let (width, height) = resolution(context);
     let fps = negotiated_fps(context);
     let bitrate = advertised_bitrate_kbps(&context.settings);
-    let minimum_bitrate = requested_bitrate_floor_kbps(&context.settings).min(5_000);
+    let minimum_bitrate = requested_bitrate_floor_kbps(&context.settings).min(bitrate);
     let codec = negotiated_codec(context);
     let format = if codec.eq_ignore_ascii_case("AV1") {
         2
@@ -3323,6 +3323,7 @@ mod tests {
     fn owned_announce_preserves_the_configured_200_mbps_ceiling() {
         let mut value = context();
         value.settings["maxBitrateMbps"] = json!(200);
+        value.settings["minBitrateMbps"] = json!(10);
         let sdp = build_announce(
             &value,
             AnnounceParams {
@@ -3345,7 +3346,7 @@ mod tests {
         assert!(sdp.contains("a=x-nv-video[0].initialBitrateKbps:200000"));
         assert!(sdp.contains("a=x-nv-video[0].initialPeakBitrateKbps:200000"));
         assert!(sdp.contains("a=x-nv-vqos[0].bw.maximumBitrateKbps:200000"));
-        assert!(sdp.contains("a=x-nv-vqos[0].bw.minimumBitrateKbps:5000\r\n"));
+        assert!(sdp.contains("a=x-nv-vqos[0].bw.minimumBitrateKbps:10000\r\n"));
     }
 
     #[test]

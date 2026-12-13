@@ -51,7 +51,7 @@ Column {
             DesktopSettingsSlider {
                 readonly property real ceiling: Math.max(0.22, Number(page.settingsScreen.valueSetting("maxBitrateMbps", 75)))
                 from: 0.22; to: ceiling; stepSize: 0.01; decimals: 2
-                value: Math.min(ceiling, Number(page.settingsScreen.valueSetting("minBitrateMbps", 10))); suffix: " Mbps"
+                value: Math.min(ceiling, Number(page.settingsScreen.valueSetting("minBitrateMbps", 5))); suffix: " Mbps"
                 onCommitted: value => page.settingsScreen.setSetting("minBitrateMbps", Math.round(value * 100) / 100)
             }
         }
