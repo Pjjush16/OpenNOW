@@ -71,6 +71,7 @@ jobs:
         run: |
           cmake -S opennow-qt -B build/opennow-qt-release -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=OFF \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR:$RUNNER_TEMP/SDL-install" \
             -DSDL3_DIR="$RUNNER_TEMP/SDL-install/lib/cmake/SDL3" \
@@ -79,6 +80,10 @@ jobs:
 
       - name: Build
         run: cmake --build build/opennow-qt-release --parallel "$(nproc)"
+
+      - name: ccache stats
+        if: always()
+        run: ccache --show-stats
 
       - name: Install and package AppImage
         env:
