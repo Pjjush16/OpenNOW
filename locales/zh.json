@@ -913,7 +913,7 @@
   },
   "navigation": {
     "home": "商店",
-    "library": "图书馆",
+    "library": "游戏库",
     "settings": "设置"
   },
   "home": {
@@ -1002,9 +1002,9 @@
     }
   },
   "library": {
-    "title": "我的图书馆",
-    "controllerTitle": "图书馆",
-    "searchPlaceholder": "搜索您的图书馆...",
+    "title": "我的游戏库",
+    "controllerTitle": "游戏库",
+    "searchPlaceholder": "搜索你的游戏库…",
     "gameCount": "{{count}} 游戏",
     "gameCount_plural": "{{count}} 游戏",
     "filteredGameCount": "{{total}} 款游戏中的 {{shown}} 款",
@@ -1071,7 +1071,7 @@
     },
     "empty": {
       "loadingLibrary": "正在加载您的库...",
-      "libraryEmpty": "你的图书馆是空的",
+      "libraryEmpty": "你的游戏库是空的",
       "ownedGamesAppearHere": "您拥有的游戏将出现在这里。浏览目录查找游戏。",
       "noGamesFound": "未找到游戏",
       "noGamesMatch": "没有游戏匹配“{{query}}”",
