@@ -721,6 +721,7 @@
     "maximumRequestedBitrate": "最大请求码率",
     "bitrateFloor": "最低请求码率",
     "bitrateFloorDescription": "向服务器请求的起始码率下限。调高可改善清晰度，但前提是链路能稳定承载。",
+    "aboveMaxBitrate": "高于最大码率",
     "1AvailableEscCloses": "可用 %1 个 · 按 Esc 关闭",
     "fitsMonitor": "适合显示器",
     "noResolutionsMatchThisMonitor": "没有匹配此显示器的分辨率",

@@ -37,22 +37,39 @@ Column {
             }
         }
         DesktopSettingsRow {
-            width: parent.width; paperStyle: true; glyph: "wave"; title: qsTr("Bitrate"); description: qsTr("Maximum requested bitrate")
-            DesktopSettingsSlider {
-                from: 0.22; to: 200; stepSize: 0.01; decimals: 2
-                value: Number(page.settingsScreen.valueSetting("maxBitrateMbps",75)); suffix: " Mbps"
-                onCommitted: value => page.settingsScreen.setSetting("maxBitrateMbps", Math.round(value * 100) / 100)
+            objectName: "bitrateMaxRow"
+            width: parent.width; paperStyle: true; glyph: "wave"; title: qsTr("Bitrate") + " (Mbps)"
+            description: qsTr("Maximum requested bitrate")
+            DesktopSettingsSegmented {
+                objectName: "desktopMaxBitrateControl"
+                readonly property var canonical: ["5", "10", "20", "30", "40", "75"]
+                readonly property string current: String(Number(page.settingsScreen.valueSetting("maxBitrateMbps", 75)))
+                options: canonical.indexOf(current) >= 0 ? canonical : [current].concat(canonical)
+                optionWidth: 46; optionObjectNamePrefix: "settingsMaxBitrateOption-"
+                selectedIndex: options.indexOf(current)
+                onSelected: (index, value) => {
+                    const next = Math.round(Number(value) * 100) / 100
+                    page.settingsScreen.setSetting("maxBitrateMbps", next)
+                    if (Number(page.settingsScreen.valueSetting("minBitrateMbps", 5)) > next)
+                        page.settingsScreen.setSetting("minBitrateMbps", next)
+                }
             }
         }
         DesktopSettingsRow {
             objectName: "bitrateFloorRow"
-            width: parent.width; paperStyle: true; glyph: "wave"; title: qsTr("Bitrate floor")
+            width: parent.width; paperStyle: true; glyph: "wave"; title: qsTr("Bitrate floor") + " (Mbps)"
             description: qsTr("Lowest starting bitrate requested from the server. Higher values can improve clarity, but only if your link can sustain them.")
-            DesktopSettingsSlider {
+            DesktopSettingsSegmented {
+                objectName: "desktopBitrateFloorControl"
+                readonly property var canonical: ["1", "3", "5", "6", "8", "10"]
                 readonly property real ceiling: Math.max(0.22, Number(page.settingsScreen.valueSetting("maxBitrateMbps", 75)))
-                from: 0.22; to: ceiling; stepSize: 0.01; decimals: 2
-                value: Math.min(ceiling, Number(page.settingsScreen.valueSetting("minBitrateMbps", 5))); suffix: " Mbps"
-                onCommitted: value => page.settingsScreen.setSetting("minBitrateMbps", Math.round(value * 100) / 100)
+                readonly property string current: String(Number(page.settingsScreen.valueSetting("minBitrateMbps", 5)))
+                options: canonical.indexOf(current) >= 0 ? canonical : [current].concat(canonical)
+                optionWidth: 46; optionObjectNamePrefix: "settingsBitrateFloorOption-"
+                disabledValues: options.filter(option => Number(option) > ceiling)
+                disabledHint: qsTr("Above the maximum bitrate")
+                selectedIndex: options.indexOf(current)
+                onSelected: (index, value) => page.settingsScreen.setSetting("minBitrateMbps", Number(value))
             }
         }
         DesktopSettingsRow {
