@@ -1,0 +1,28 @@
+name: Publish ZH AppImage
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Build run id containing opennow-zh-appimage
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: opennow-zh-appimage
+          path: artifact
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: zh-nightly
+          name: OpenNOW 简体中文 每夜版
+          body: 自动发布的简体中文桌面构建（Linux AppImage）。
+          files: artifact/*.AppImage
+          overwrite_files: true
