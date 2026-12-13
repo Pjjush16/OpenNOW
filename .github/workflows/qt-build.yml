@@ -85,14 +85,6 @@ jobs:
             rust-target: ""
             cmake-arch: ""
             linuxdeploy-arch: aarch64
-          - label: windows-arm64
-            os: windows-2022
-            build-parallel: 8
-            qt-host: windows
-            qt-arch: win64_msvc2022_arm64_cross_compiled
-            package-generator: "ZIP"
-            rust-target: aarch64-pc-windows-msvc
-            cmake-arch: ARM64
           - label: windows-x64
             os: windows-2022
             build-parallel: 8
@@ -289,6 +281,7 @@ jobs:
             native/opennow-streamer -> ../../build/opennow-qt-release/streamer-rust-target
 
       - name: Cache Qt C++ compilation
+        if: runner.os != 'Windows'
         uses: hendrikmuhs/ccache-action@5ebbd400eff9e74630f759d94ddd7b6c26299639
         with:
           key: ${{ runner.os == 'macOS' && format('qt-ci-{0}', matrix.label) || format('qt-ci-{0}-{1}', matrix.os, matrix.label) }}
