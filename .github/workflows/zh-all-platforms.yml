@@ -1,0 +1,15 @@
+name: ZH all desktop platforms
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/qt-build.yml
+    with:
+      channel: nightly
+      upload_complete: true
+      linux_arm64_host: native
