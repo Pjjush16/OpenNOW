@@ -1438,4 +1438,13 @@
     <string name="game_touch_layout_delete_selected">Usuń wybrany układ</string>
     <string name="game_touch_layout_delete_title">Usunąć „%1$s”?</string>
     <string name="game_touch_layout_delete_hint">Ta gra powróci do układu domyślnego.</string>
+    <string name="desktop_shell_browse">Browse</string>
+    <string name="desktop_shell_system">System</string>
+    <string name="desktop_shell_badge">DESKTOP SHELL</string>
+    <string name="desktop_shell_hint">Controller and keyboard/mouse ready</string>
+    <string name="desktop_shell_now_playing">NOW PLAYING</string>
+    <string name="desktop_shell_in_queue">In queue</string>
+    <string name="desktop_shell_session_active">Session connected</string>
+    <string name="desktop_shell_name">Desktop layout</string>
+    <string name="desktop_shell_desc">Use a desktop-style left navigation rail. Requires Space UI.</string>
 </resources>

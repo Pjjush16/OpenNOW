@@ -113,6 +113,8 @@ internal fun SpaceUiScreen(
     onOpenLocalApps: () -> Unit = { onNavigate(AppPage.Settings) },
     onSpaceUiChange: (Boolean) -> Unit = {},
     safeAreaPadding: Dp = 0.dp,
+    /** Desktop shell owns navigation in its left rail; the content header keeps profile/search/queue. */
+    showTopNavigation: Boolean = true,
 ) {
     val games = when (state.page) {
         AppPage.Home -> remember(
@@ -244,9 +246,13 @@ internal fun SpaceUiScreen(
                     onOpenSettings = { onNavigate(AppPage.Settings) }, onOpenLocalApps = onOpenLocalApps,
                     onSpaceUiChange = onSpaceUiChange,
                 )
-                if (portrait) Spacer(Modifier.weight(1f))
-                else SpaceNavigationTabs(state.page, pages, false, navigationRequester, onNavigate, Modifier.weight(1f), settingsEntryRequester,
-                    iconsOnly = iconNavigation)
+                if (showTopNavigation) {
+                    if (portrait) Spacer(Modifier.weight(1f))
+                    else SpaceNavigationTabs(state.page, pages, false, navigationRequester, onNavigate, Modifier.weight(1f), settingsEntryRequester,
+                        iconsOnly = iconNavigation)
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
                 queueContent(compactQueue)
                 if (state.page != AppPage.Settings) {
                     SpaceControl(stringResource(R.string.nav_search), horizontalPadding = 12.dp, onClick = { searchOpen = !searchOpen }) {
@@ -257,7 +263,7 @@ internal fun SpaceUiScreen(
                     }
                 }
             }
-            if (portrait) {
+            if (portrait && showTopNavigation) {
                 SpaceNavigationTabs(state.page, pages, true, navigationRequester, onNavigate,
                     Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 12.dp), settingsEntryRequester)
             }

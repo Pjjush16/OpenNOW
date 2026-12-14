@@ -18,7 +18,10 @@ internal fun firstInstallSettings(
     gamingHandheld: Boolean = false,
 ): AppSettings =
     (if (playStoreRelease) playStoreFirstInstallSettings() else apkFirstInstallSettings())
-        .copy(experimentalSpaceUi = androidTvProfile || gamingHandheld)
+        .copy(
+            experimentalSpaceUi = androidTvProfile || gamingHandheld,
+            experimentalDesktopShell = androidTvProfile,
+        )
 
 // Also resolves "Default" for older saved settings which have no video-output choice yet.
 internal fun defaultStreamVideoOutput(playStoreRelease: Boolean): StreamVideoOutput =

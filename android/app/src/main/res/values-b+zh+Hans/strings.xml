@@ -1417,4 +1417,13 @@
     <string name="game_touch_layout_delete_selected">删除所选布局</string>
     <string name="game_touch_layout_delete_title">删除「%1$s」？</string>
     <string name="game_touch_layout_delete_hint">此游戏将恢复使用默认布局。</string>
+    <string name="desktop_shell_browse">浏览</string>
+    <string name="desktop_shell_system">系统</string>
+    <string name="desktop_shell_badge">大屏桌面模式</string>
+    <string name="desktop_shell_hint">手柄 / 键鼠均可操作</string>
+    <string name="desktop_shell_now_playing">正在游玩</string>
+    <string name="desktop_shell_in_queue">正在排队</string>
+    <string name="desktop_shell_session_active">会话已连接</string>
+    <string name="desktop_shell_name">桌面布局</string>
+    <string name="desktop_shell_desc">使用左侧导航栏和桌面式布局；需要先开启 Space UI。</string>
 </resources>

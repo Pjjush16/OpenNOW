@@ -509,6 +509,11 @@ class OpenNowViewModel(application: Application) : AndroidViewModel(application)
         setEnabled = { enabled -> settingsStore.update { it.copy(experimentalSpaceUi = enabled) } },
     )
     internal val spaceUiEnableConfirmationPending = spaceUiEnablement.confirmationPending
+
+    /** Desktop layout is a Space UI presentation, not a second shell or a second stream owner. */
+    fun setDesktopShellEnabled(enabled: Boolean) {
+        settingsStore.update { it.copy(experimentalDesktopShell = enabled) }
+    }
     private val sessionTimerAnchorStore = SessionTimerAnchorStore(application)
     private val authStore = openNowApplication.authStore
     private val authRepository = openNowApplication.authRepository

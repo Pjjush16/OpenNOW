@@ -677,6 +677,8 @@ data class AppSettings(
     val nerdMode: Boolean = false,
     /** Opt-in experimental console shell. */
     val experimentalSpaceUi: Boolean = false,
+    /** Desktop-style left rail inside Space UI; TV defaults to this, handhelds keep the console shell. */
+    val experimentalDesktopShell: Boolean = false,
     val hideStreamButtons: Boolean = false,
     val showTouchControlsStatusButton: Boolean = false,
     val streamKeyboardClearConfirmationDisabled: Boolean = false,

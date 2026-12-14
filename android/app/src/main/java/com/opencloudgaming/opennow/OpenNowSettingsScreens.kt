@@ -1548,6 +1548,13 @@ private fun SettingsContent(
                     checked = settings.experimentalSpaceUi,
                     onCheckedChange = viewModel::setSpaceUiEnabled,
                 )
+                if (settings.experimentalSpaceUi) {
+                    SettingSwitch(
+                        label = stringResource(R.string.desktop_shell_name),
+                        checked = settings.experimentalDesktopShell,
+                        description = stringResource(R.string.desktop_shell_desc),
+                    ) { viewModel.setDesktopShellEnabled(it) }
+                }
                 if (!state.canCustomizeAppearance) {
                     AppearanceUnlockOffer(
                         onEarned = viewModel::unlockAppearanceCustomization,

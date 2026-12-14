@@ -1218,9 +1218,16 @@ private fun MainShell(
                     },
             ) {
                 if (spaceUi) {
+                    val desktopShell = state.settings.experimentalDesktopShell
                     Box(Modifier.fillMaxSize()) {
                         spaceUiStateHolder.SaveableStateProvider("space-ui") {
                             SpaceUiTheme {
+                                DesktopShellFrame(
+                                    enabled = desktopShell,
+                                    state = state,
+                                    safeAreaPadding = screenEdgePadding,
+                                    onNavigate = ::navigateFromAppChrome,
+                                ) {
                                 SpaceUiScreen(
                                     state = state,
                                     safeAreaPadding = screenEdgePadding,
@@ -1301,7 +1308,9 @@ private fun MainShell(
                                             )
                                         }
                                     },
+                                    showTopNavigation = !desktopShell,
                                 )
+                                }
                             }
                         }
                     }
