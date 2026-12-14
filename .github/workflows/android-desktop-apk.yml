@@ -21,6 +21,7 @@ jobs:
     env:
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
       ANDROID_HOME: /usr/local/lib/android/sdk
+      CMAKE: /usr/local/lib/android/sdk/cmake/3.22.1/bin/cmake
 
     steps:
       - name: Checkout
