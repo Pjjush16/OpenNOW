@@ -1116,7 +1116,10 @@ private fun MainShell(
         val phoneLandscapeChrome = !tvProfile && !inStream && isPhoneLandscape(maxWidth, maxHeight)
         val portraitChrome = !inStream && maxHeight >= maxWidth
         val showNavigationRail = !inStream && (tvProfile || phoneLandscapeChrome)
-        val desktopShell = state.settings.experimentalDesktopShell
+        // Large landscape surfaces always open the Qt-style desktop. The
+        // experimental switch can still force it on for narrower windows.
+        val desktopShell = state.settings.experimentalDesktopShell ||
+            (!inStream && horizontalChrome && maxWidth >= 720.dp)
         val scrollChromePage = state.page == AppPage.Home || state.page == AppPage.Library
         val wallpaperPage = scrollChromePage || state.page == AppPage.Settings
         val tvCatalogChrome = tvProfile && scrollChromePage
@@ -1314,6 +1317,13 @@ private fun MainShell(
                             }
                         }
                     }
+                } else if (desktopShell && state.page == AppPage.Home && !inStream) {
+                    QtDesktopHomeScreen(
+                        state = state,
+                        onNavigate = ::navigateFromAppChrome,
+                        onSelectGame = { viewModel.selectGame(it) },
+                        onSearchChange = viewModel::setCatalogSearch,
+                    )
                 } else Row(
                     Modifier
                         .fillMaxSize()
