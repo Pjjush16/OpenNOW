@@ -105,7 +105,6 @@ internal object DesktopDesign {
         Font(R.font.ibm_plex_mono_medium, weight = FontWeight.Medium),
         Font(R.font.ibm_plex_mono_bold, weight = FontWeight.Bold),
     )
-    val korean: FontFamily = FontFamily(Font(R.font.noto_sans_kr_variable))
 
     /** Same curve as `DesktopTokens.scaleForWindow`: 0.95..1.15, anchored at 1440x900. */
     fun scaleForWindow(widthDp: Float, heightDp: Float): Float =
