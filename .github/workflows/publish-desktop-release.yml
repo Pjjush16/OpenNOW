@@ -43,8 +43,8 @@ jobs:
             -o artifact.zip
           unzip -q artifact.zip -d artifact
           test -f artifact/app-debug.apk
-          cp artifact/app-debug.apk "OpenNOW-Android-QtFoundation-v7-debug.apk"
-          sha256sum "OpenNOW-Android-QtFoundation-v7-debug.apk"
+          cp artifact/app-debug.apk "OpenNOW-Android-QtDesktop-debug.apk"
+          sha256sum "OpenNOW-Android-QtDesktop-debug.apk"
 
       - name: Publish release
         env:
@@ -54,7 +54,7 @@ jobs:
         run: |
           set -euo pipefail
           NOTES="${{ inputs.notes }}"
-          gh release create "$TAG" "OpenNOW-Android-QtFoundation-v7-debug.apk" \
+          gh release create "$TAG" "OpenNOW-Android-QtDesktop-debug.apk" \
             --title "$TITLE" \
             --notes "$NOTES" \
             --target "$GITHUB_SHA" \
