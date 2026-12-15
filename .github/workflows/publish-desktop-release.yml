@@ -1,0 +1,69 @@
+name: publish-desktop-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Actions run id that produced the APK artifact"
+        required: true
+      tag:
+        description: "Release tag"
+        required: true
+        default: "android-desktop-shell-v7"
+      title:
+        description: "Release title"
+        required: true
+        default: "OpenNOW Android Qt 资源底座 v7（去广告）"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch APK artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          ARTIFACT_ID=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/artifacts" --jq '.artifacts[0].id')
+          echo "artifact=${ARTIFACT_ID}"
+          curl -L --retry 4 --retry-all-errors \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT_ID}/zip" \
+            -o artifact.zip
+          unzip -q artifact.zip -d artifact
+          test -f artifact/app-debug.apk
+          cp artifact/app-debug.apk "OpenNOW-Android-QtFoundation-v7-debug.apk"
+          sha256sum "OpenNOW-Android-QtFoundation-v7-debug.apk"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
+        run: |
+          set -euo pipefail
+          NOTES=$(cat <<'NOTES'
+          Qt 桌面端资源底座验证包。
+
+          - 96 个 Qt 桌面 SVG 图标
+          - 210 个手柄/键盘输入提示 SVG
+          - Qt 品牌图、桌面/Console 预览图、启动音效
+          - Nunito / IBM Plex Mono / Noto Sans KR 字体
+          - DesktopBackdrop、72/232 侧栏、64dp 顶栏的 Compose 复刻组件
+          - 已移除广告
+
+          注意：本包只验证资源与组件可编译进 APK，桌面页面尚未接线。
+          NOTES
+          )
+          gh release create "$TAG" "OpenNOW-Android-QtFoundation-v7-debug.apk" \
+            --title "$TITLE" \
+            --notes "$NOTES" \
+            --target "$GITHUB_SHA" \
+            --latest
