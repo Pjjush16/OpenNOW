@@ -21,7 +21,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.Icon
@@ -91,6 +93,89 @@ internal fun DesktopShellFrame(
                 content()
             }
         }
+    }
+}
+
+/**
+ * Desktop rail for the classic catalog. It replaces the narrow floating rail but keeps the
+ * original page, header and shelves untouched, so wide-screen parity is not traded away.
+ */
+@Composable
+internal fun DesktopClassicNavigationRail(
+    state: OpenNowUiState,
+    onNavigate: (AppPage) -> Unit,
+    onSearch: () -> Unit,
+    onSettingsBack: () -> Unit,
+    showSettingsBack: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier
+            .width(248.dp)
+            .fillMaxHeight()
+            .background(
+                Brush.horizontalGradient(
+                    listOf(Color(0xFF0B1422), SpaceInk),
+                ),
+            )
+            .padding(horizontal = 18.dp, vertical = 22.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        DesktopBrand()
+        Spacer(Modifier.height(30.dp))
+        DesktopRailLabel(stringResource(R.string.desktop_shell_browse))
+        DesktopRailItem(
+            label = stringResource(R.string.nav_store),
+            icon = Icons.Outlined.Explore,
+            selected = state.page == AppPage.Home,
+            onClick = { onNavigate(AppPage.Home) },
+        )
+        DesktopRailItem(
+            label = stringResource(R.string.nav_search),
+            icon = Icons.Outlined.Search,
+            selected = false,
+            onClick = onSearch,
+        )
+        DesktopRailItem(
+            label = stringResource(R.string.nav_library),
+            icon = Icons.Outlined.VideoLibrary,
+            selected = state.page == AppPage.Library,
+            onClick = { onNavigate(AppPage.Library) },
+        )
+        Spacer(Modifier.weight(1f))
+        if (state.activeSession != null) {
+            DesktopSessionCard(state)
+            Spacer(Modifier.height(16.dp))
+        }
+        DesktopRailLabel(stringResource(R.string.desktop_shell_system))
+        DesktopRailItem(
+            label = stringResource(R.string.nav_settings),
+            icon = Icons.Outlined.Settings,
+            selected = state.page == AppPage.Settings,
+            onClick = { onNavigate(AppPage.Settings) },
+        )
+        if (showSettingsBack) {
+            DesktopRailItem(
+                label = stringResource(R.string.action_back),
+                icon = Icons.Outlined.ArrowBack,
+                selected = false,
+                onClick = onSettingsBack,
+            )
+        }
+        Spacer(Modifier.height(18.dp))
+        Text(
+            text = stringResource(R.string.desktop_shell_badge),
+            color = SpaceMuted.copy(alpha = .72f),
+            fontSize = 10.sp,
+            letterSpacing = 1.4.sp,
+        )
+        Text(
+            text = stringResource(R.string.desktop_shell_hint),
+            color = SpaceMuted.copy(alpha = .52f),
+            fontSize = 10.sp,
+            lineHeight = 14.sp,
+            modifier = Modifier.padding(top = 4.dp),
+        )
     }
 }
 

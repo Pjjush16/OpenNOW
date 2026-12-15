@@ -1116,6 +1116,7 @@ private fun MainShell(
         val phoneLandscapeChrome = !tvProfile && !inStream && isPhoneLandscape(maxWidth, maxHeight)
         val portraitChrome = !inStream && maxHeight >= maxWidth
         val showNavigationRail = !inStream && (tvProfile || phoneLandscapeChrome)
+        val desktopShell = state.settings.experimentalDesktopShell
         val scrollChromePage = state.page == AppPage.Home || state.page == AppPage.Library
         val wallpaperPage = scrollChromePage || state.page == AppPage.Settings
         val tvCatalogChrome = tvProfile && scrollChromePage
@@ -1218,7 +1219,6 @@ private fun MainShell(
                     },
             ) {
                 if (spaceUi) {
-                    val desktopShell = state.settings.experimentalDesktopShell
                     Box(Modifier.fillMaxSize()) {
                         spaceUiStateHolder.SaveableStateProvider("space-ui") {
                             SpaceUiTheme {
@@ -1320,18 +1320,36 @@ private fun MainShell(
                         .padding(screenEdgePadding),
                 ) {
                     if (showNavigationRail) {
+                        val settingsBack = shouldShowSettingsBackRail(
+                            tvProfile = tvProfile,
+                            settingsPageOpen = state.page == AppPage.Settings,
+                            horizontalChrome = horizontalChrome,
+                            detailRouteOpen = settingsDetailRouteOpen,
+                        )
+                        if (desktopShell) {
+                            DesktopClassicNavigationRail(
+                                state = state,
+                                onNavigate = { navigateFromAppChrome(it) },
+                                onSearch = {
+                                    revealSearch(
+                                        when (state.page) {
+                                            AppPage.Library -> SearchTarget.Library
+                                            AppPage.Settings -> SearchTarget.Settings
+                                            else -> SearchTarget.Store
+                                        },
+                                    )
+                                },
+                                onSettingsBack = { settingsBackRequestToken += 1 },
+                                showSettingsBack = settingsBack,
+                            )
+                        } else {
                         AppNavigationRail(
                             state = state,
                             activeSearchTarget = visibleSearchTarget,
                             largeIcons = phoneLandscapeChrome,
                             darkenForCatalogBackground =
                                 (state.settings.nerdCatalogBackground || systemWallpaperVisible) && wallpaperPage,
-                            showSettingsBack = shouldShowSettingsBackRail(
-                                tvProfile = tvProfile,
-                                settingsPageOpen = state.page == AppPage.Settings,
-                                horizontalChrome = horizontalChrome,
-                                detailRouteOpen = settingsDetailRouteOpen,
-                            ),
+                            showSettingsBack = settingsBack,
                             onNavigate = { page ->
                                 navigateFromAppChrome(page)
                             },
@@ -1339,6 +1357,7 @@ private fun MainShell(
                             onSettingsBack = { settingsBackRequestToken += 1 },
                             streamReturnFocusRequester = tvStreamReturnFocusRequester,
                         )
+                        }
                     }
                     Column(
                         Modifier

@@ -1432,5 +1432,5 @@
     <string name="desktop_shell_in_queue">In queue</string>
     <string name="desktop_shell_session_active">Session connected</string>
     <string name="desktop_shell_name">Desktop layout</string>
-    <string name="desktop_shell_desc">Use a desktop-style left navigation rail. Requires Space UI.</string>
+    <string name="desktop_shell_desc">Use a desktop-style left navigation rail while keeping the current catalog page and shelves.</string>
 </resources>

@@ -1547,7 +1547,6 @@ private fun SettingsContent(
                 SpaceUiSettingsToggle(
                     checked = settings.experimentalSpaceUi,
                     onCheckedChange = { enabled ->
-                        if (!enabled) viewModel.setDesktopShellEnabled(false)
                         viewModel.setSpaceUiEnabled(enabled)
                     },
                 )
@@ -1556,9 +1555,6 @@ private fun SettingsContent(
                     checked = settings.experimentalDesktopShell,
                     description = stringResource(R.string.desktop_shell_desc),
                 ) { enabled ->
-                    if (enabled && !settings.experimentalSpaceUi) {
-                        viewModel.setSpaceUiEnabled(true)
-                    }
                     viewModel.setDesktopShellEnabled(enabled)
                 }
                 if (!state.canCustomizeAppearance) {
