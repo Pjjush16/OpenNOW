@@ -1543,17 +1543,23 @@ private fun SettingsContent(
                     }
                 }
             }
-    CategorySettingsSection(selectedCategory, SettingsCategory.Interface, searchQuery, stringResource(R.string.settings_section_appearance), "interface", "ui", "appearance", "space", "experimental", "console", "controller", "landscape", "dynamic color", "system colors", "accent", "expressive", "border", "effects", "bonanza", "cinema", "catalog", "background", "navigation", "sidebar", "opacity", "transparency", "wallpaper", "image", "custom", "tv", "safe area", "screen padding", "overscan", "useless mascot", "screensaver", "inactivity") {
+    CategorySettingsSection(selectedCategory, SettingsCategory.Interface, searchQuery, stringResource(R.string.settings_section_appearance), "interface", "ui", "appearance", "space", "experimental", "console", "controller", "landscape", "dynamic color", "system colors", "accent", "expressive", "border", "effects", "bonanza", "cinema", "catalog", "background", "navigation", "sidebar", "opacity", "transparency", "wallpaper", "image", "custom", "tv", "safe area", "screen padding", "overscan", "useless mascot", "screensaver", "inactivity", "desktop", "desktop shell", "large screen", "桌面", "大屏") {
                 SpaceUiSettingsToggle(
                     checked = settings.experimentalSpaceUi,
-                    onCheckedChange = viewModel::setSpaceUiEnabled,
+                    onCheckedChange = { enabled ->
+                        if (!enabled) viewModel.setDesktopShellEnabled(false)
+                        viewModel.setSpaceUiEnabled(enabled)
+                    },
                 )
-                if (settings.experimentalSpaceUi) {
-                    SettingSwitch(
-                        label = stringResource(R.string.desktop_shell_name),
-                        checked = settings.experimentalDesktopShell,
-                        description = stringResource(R.string.desktop_shell_desc),
-                    ) { viewModel.setDesktopShellEnabled(it) }
+                SettingSwitch(
+                    label = stringResource(R.string.desktop_shell_name),
+                    checked = settings.experimentalDesktopShell,
+                    description = stringResource(R.string.desktop_shell_desc),
+                ) { enabled ->
+                    if (enabled && !settings.experimentalSpaceUi) {
+                        viewModel.setSpaceUiEnabled(true)
+                    }
+                    viewModel.setDesktopShellEnabled(enabled)
                 }
                 if (!state.canCustomizeAppearance) {
                     AppearanceUnlockOffer(

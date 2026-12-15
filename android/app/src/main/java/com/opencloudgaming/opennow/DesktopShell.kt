@@ -60,7 +60,7 @@ import androidx.compose.ui.draw.clip
  * existing Compose screen. This only adds the left navigation rail that makes a TV or a
  * tablet-on-a-stand read like the desktop app instead of a stretched phone.
  *
- * Below 900 dp the rail would crowd the content, so the original Space UI is returned
+ * Below 720 dp the rail would crowd the content, so the original Space UI is returned
  * unchanged. That keeps small tablets and handhelds on their existing layout.
  */
 @Composable
@@ -76,7 +76,7 @@ internal fun DesktopShellFrame(
         return
     }
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (maxWidth < 900.dp) {
+        if (maxWidth < 720.dp) {
             content()
             return@BoxWithConstraints
         }

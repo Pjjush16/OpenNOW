@@ -1425,5 +1425,5 @@
     <string name="desktop_shell_in_queue">正在排队</string>
     <string name="desktop_shell_session_active">会话已连接</string>
     <string name="desktop_shell_name">桌面布局</string>
-    <string name="desktop_shell_desc">使用左侧导航栏和桌面式布局；需要先开启 Space UI。</string>
+    <string name="desktop_shell_desc">使用左侧导航栏和桌面式布局；开启时会同时启用 Space UI。</string>
 </resources>
