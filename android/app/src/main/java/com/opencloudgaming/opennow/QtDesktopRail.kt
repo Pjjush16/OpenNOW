@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -181,7 +182,7 @@ internal fun QtDesktopNavigationRail(
                             text = if (consoleModeOn) "CONSOLE ON" else "GAMEPAD READY",
                             color = DesktopDesign.textMuted,
                             fontFamily = DesktopDesign.mono,
-                            fontWeight = FontWeight.DemiBold,
+                            fontWeight = FontWeight.SemiBold,
                             fontSize = 9.sp,
                             letterSpacing = 0.36.sp,
                             maxLines = 1,
@@ -235,7 +236,7 @@ internal fun QtDesktopNavigationRail(
                             text = "NOT SIGNED IN",
                             color = DesktopDesign.textMuted,
                             fontFamily = DesktopDesign.mono,
-                            fontWeight = FontWeight.DemiBold,
+                            fontWeight = FontWeight.SemiBold,
                             fontSize = 9.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -284,7 +285,7 @@ private fun QtRailItem(
                 text = item.label,
                 color = if (selected) DesktopDesign.text else DesktopDesign.textMuted,
                 fontFamily = DesktopDesign.body,
-                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.DemiBold,
+                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
                 fontSize = 14.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

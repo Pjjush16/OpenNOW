@@ -39,8 +39,17 @@ internal object DesktopDesign {
     val consoleStatusHeight: Dp = 60.dp
     val consoleNavHeight: Dp = 52.dp
     val consoleNavItemWidth: Dp = 64.dp
+    val consoleNavGap: Dp = 4.dp
+    val consoleNavIconSize: Dp = 30.dp
+    val consoleNavInkSize: Dp = 26.dp
     val consoleBottomInset: Dp = 60.dp
     val consoleHintInset: Dp = 64.dp
+    val consoleHintGlyph: Dp = 30.dp
+    val consoleHintLabel: TextUnit = 17.sp
+
+    /** Console is authored on a fixed 1920x1080 canvas and uniformly scaled. */
+    const val consoleDesignWidth = 1920f
+    const val consoleDesignHeight = 1080f
 
     // Type ramp.
     val titleSize: TextUnit = 26.sp
@@ -63,7 +72,7 @@ internal object DesktopDesign {
     val textMuted = Color(0xA3FFFFFF)
     val textFaint = Color(0x52FFFFFF)
     val focus = Color(0xFF7FD4FF)
-    val mint = Color(0xFF6EE7B7)
+    val mint = Color(0xFF56E6A5)
     val green = Color(0xFF1DB954)
     val amber = Color(0xFFFFD166)
     val ledAmber = Color(0xFFF5A623)

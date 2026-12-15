@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
@@ -48,7 +49,7 @@ internal fun DesktopBackdrop(
         if (!custom && (signIn || backgroundMode == "art")) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val artworkHeight = if (signIn) maxHeight * 1.18f else maxHeight
-                val artworkOffset = if (signIn) -maxHeight * 0.12f else androidx.compose.ui.unit.Dp.Zero
+                val artworkOffset = if (signIn) -maxHeight * 0.12f else 0.dp
                 AsyncImage(
                     model = ImageRequest.Builder(context)
                         .data(resolvedArtwork)
