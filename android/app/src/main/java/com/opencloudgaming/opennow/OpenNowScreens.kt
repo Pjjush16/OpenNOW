@@ -1119,7 +1119,7 @@ private fun MainShell(
         // Large landscape surfaces always open the Qt-style desktop. The
         // experimental switch can still force it on for narrower windows.
         val desktopShell = state.settings.experimentalDesktopShell ||
-            (!inStream && horizontalChrome && maxWidth >= 720.dp)
+            (!inStream && maxWidth >= 720.dp)
         val scrollChromePage = state.page == AppPage.Home || state.page == AppPage.Library
         val wallpaperPage = scrollChromePage || state.page == AppPage.Settings
         val tvCatalogChrome = tvProfile && scrollChromePage
@@ -1158,7 +1158,7 @@ private fun MainShell(
             containerColor = Color.Transparent,
             contentWindowInsets = if (streamingActive || tvProfile || (spaceUi && horizontalChrome)) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
             bottomBar = {
-                if (!inStream && !showNavigationRail && !spaceUi) {
+                if (!inStream && !showNavigationRail && !spaceUi && !desktopShell) {
                     Column {
                         if (showMinimizedQueueDock) {
                             MinimizedQueueDock(
@@ -1322,6 +1322,7 @@ private fun MainShell(
                         state = state,
                         onNavigate = ::navigateFromAppChrome,
                         onSelectGame = { viewModel.selectGame(it) },
+                        onPlayGame = { viewModel.play(it) },
                         onSearchChange = viewModel::setCatalogSearch,
                     )
                 } else Row(

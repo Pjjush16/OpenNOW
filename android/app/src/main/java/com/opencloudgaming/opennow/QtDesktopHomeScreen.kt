@@ -55,13 +55,14 @@ internal fun QtDesktopHomeScreen(
     state: OpenNowUiState,
     onNavigate: (AppPage) -> Unit,
     onSelectGame: (GameInfo) -> Unit,
+    onPlayGame: (GameInfo) -> Unit,
     onSearchChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     var railExpanded by remember { mutableStateOf(false) }
     val query = state.catalogSearch.trim()
-    val allGames = remember(state.games, state.catalogResult.games) {
+    val allGames = remember(state.games, state.catalogResult.games, query) {
         (state.games + state.catalogResult.games)
             .distinctBy { it.id }
             .filter { query.isBlank() || it.title.contains(query, ignoreCase = true) }
@@ -94,7 +95,7 @@ internal fun QtDesktopHomeScreen(
                     QtHomeHero(
                         game = hero,
                         artwork = heroArt,
-                        onPlay = { hero?.let(onSelectGame) },
+                        onPlay = { hero?.let(onPlayGame) },
                         onDetails = { hero?.let(onSelectGame) },
                     )
                     if (state.loadingGames && allGames.isEmpty()) {
