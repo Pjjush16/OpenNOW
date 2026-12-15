@@ -13,7 +13,11 @@ on:
       title:
         description: "Release title"
         required: true
-        default: "OpenNOW Android Qt 资源底座 v7（去广告）"
+        default: "OpenNOW Android Qt 桌面 Home v8（去广告）"
+      notes:
+        description: "Release notes"
+        required: false
+        default: "Qt 桌面 Home 构建。"
 
 permissions:
   contents: write
@@ -49,19 +53,7 @@ jobs:
           TITLE: ${{ inputs.title }}
         run: |
           set -euo pipefail
-          NOTES=$(cat <<'NOTES'
-          Qt 桌面端资源底座验证包。
-
-          - 96 个 Qt 桌面 SVG 图标
-          - 210 个手柄/键盘输入提示 SVG
-          - Qt 品牌图、桌面/Console 预览图、启动音效
-          - Nunito / IBM Plex Mono / Noto Sans KR 字体
-          - DesktopBackdrop、72/232 侧栏、64dp 顶栏的 Compose 复刻组件
-          - 已移除广告
-
-          注意：本包只验证资源与组件可编译进 APK，桌面页面尚未接线。
-          NOTES
-          )
+          NOTES="${{ inputs.notes }}"
           gh release create "$TAG" "OpenNOW-Android-QtFoundation-v7-debug.apk" \
             --title "$TITLE" \
             --notes "$NOTES" \
