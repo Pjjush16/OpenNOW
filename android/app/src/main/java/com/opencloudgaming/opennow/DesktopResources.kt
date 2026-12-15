@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import coil3.compose.rememberAsyncImagePainter
-import coil3.decode.SvgDecoder
+import coil3.svg.SvgDecoder
 import coil3.request.ImageRequest
 
 /**
@@ -31,19 +31,20 @@ internal object DesktopResources {
     fun sound(name: String): String = "$ROOT/sounds/$name"
 
     fun storeIcon(store: String): String? {
+        val normalized = store.trim().lowercase()
         val key = when {
-            store.contains("steam", true) -> "steam"
-            store.contains("epic", true) -> "epic"
-            store.contains("ubisoft", true) || store.contains("uplay", true) -> "ubisoft"
-            store.contains("battle", true) -> "battlenet"
-            store.contains("xbox", true) -> "xbox"
-            store.contains("gog", true) -> "gog"
-            store.contains("gaijin", true) -> "gaijin"
-            store.contains("ea", true) || store.contains("origin", true) -> "ea"
-            store.equals("nvidia", true) -> "nvidia"
-            else -> return null
+            normalized == "steam" || normalized.startsWith("steam ") -> "steam"
+            normalized.startsWith("epic") -> "epic"
+            normalized.startsWith("ubisoft") || normalized.startsWith("uplay") -> "ubisoft"
+            normalized.startsWith("battle") || normalized.startsWith("blizzard") -> "battlenet"
+            normalized.startsWith("xbox") || normalized.startsWith("microsoft") -> "xbox"
+            normalized.startsWith("gog") -> "gog"
+            normalized.startsWith("gaijin") -> "gaijin"
+            normalized == "ea" || normalized.startsWith("ea ") || normalized.startsWith("origin") -> "ea"
+            normalized.startsWith("nvidia") || normalized.startsWith("geforce") -> "nvidia"
+            else -> null
         }
-        return icon("store-$key.svg")
+        return key?.let { icon("store-$it.svg") }
     }
 
     fun featureIcon(feature: String): String? =
