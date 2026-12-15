@@ -36,6 +36,11 @@ internal class CatalogAdSlots(
     val interval: Int = 0,
 )
 
+internal const val CATALOG_AD_CONTENT_TYPE = "catalog-native-ad"
+
+internal fun catalogGameGridIndex(gameIndex: Int, adInterval: Int?, headerCount: Int): Int =
+    headerCount + gameIndex
+
 internal fun canShowCatalogAds(state: OpenNowUiState): Boolean = false
 
 @Composable
