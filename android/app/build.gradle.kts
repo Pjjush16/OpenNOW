@@ -34,14 +34,6 @@ val buildingPlayReleaseBundle =
             bundleRequest.matches(taskName.substringAfterLast(":"))
         }
 
-val liveAdsInDebug = providers.gradleProperty("adMobLive").map(String::toBooleanStrict).orElse(false).get()
-val liveAdMobAppId = "ca-app-pub-7122298728977161~1479293036"
-val liveCatalogTopAdUnit = "ca-app-pub-7122298728977161/6903384802"
-val liveCatalogInlineAdUnit = "ca-app-pub-7122298728977161/1978231300"
-val testCatalogAdUnit = "ca-app-pub-3940256099942544/2247696110"
-val liveColoursAdUnit = "ca-app-pub-7122298728977161/7896458732"
-val liveQueueBannerAdUnit = "ca-app-pub-7122298728977161/4335216154"
-
 android {
     namespace = "com.opencloudgaming.opennow"
     compileSdk {
@@ -75,25 +67,10 @@ android {
     buildTypes {
         debug {
             isMinifyEnabled = false
-            val appId = if (liveAdsInDebug) liveAdMobAppId else "ca-app-pub-3940256099942544~3347511713"
-            val topCatalogUnit = if (liveAdsInDebug) liveCatalogTopAdUnit else testCatalogAdUnit
-            val inlineCatalogUnit = if (liveAdsInDebug) liveCatalogInlineAdUnit else testCatalogAdUnit
-            val coloursUnit = if (liveAdsInDebug) liveColoursAdUnit else "ca-app-pub-3940256099942544/5224354917"
-            val queueBannerUnit = if (liveAdsInDebug) liveQueueBannerAdUnit else "ca-app-pub-3940256099942544/9214589741"
-            manifestPlaceholders["storeAdMobAppId"] = appId
-            buildConfigField("String", "CATALOG_TOP_NATIVE_AD_UNIT_ID", "\"$topCatalogUnit\"")
-            buildConfigField("String", "CATALOG_INLINE_NATIVE_AD_UNIT_ID", "\"$inlineCatalogUnit\"")
-            buildConfigField("String", "COLOURS_REWARDED_AD_UNIT_ID", "\"$coloursUnit\"")
-            buildConfigField("String", "QUEUE_BANNER_AD_UNIT_ID", "\"$queueBannerUnit\"")
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            manifestPlaceholders["storeAdMobAppId"] = liveAdMobAppId
-            buildConfigField("String", "CATALOG_TOP_NATIVE_AD_UNIT_ID", "\"$liveCatalogTopAdUnit\"")
-            buildConfigField("String", "CATALOG_INLINE_NATIVE_AD_UNIT_ID", "\"$liveCatalogInlineAdUnit\"")
-            buildConfigField("String", "COLOURS_REWARDED_AD_UNIT_ID", "\"$liveColoursAdUnit\"")
-            buildConfigField("String", "QUEUE_BANNER_AD_UNIT_ID", "\"$liveQueueBannerAdUnit\"")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -254,8 +231,6 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("com.google.android.play:app-update:2.1.0")
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
-    implementation("com.google.android.gms:play-services-ads:25.5.0")
-    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.mlkit:language-id:17.0.6")
     implementation("com.google.mlkit:genai-prompt:1.0.0")

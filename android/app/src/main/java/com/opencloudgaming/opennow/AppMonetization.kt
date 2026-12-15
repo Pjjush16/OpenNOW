@@ -55,7 +55,7 @@ internal fun AppSettings.withAppearanceFrom(saved: AppSettings): AppSettings = c
 )
 
 internal val OpenNowUiState.canCustomizeAppearance: Boolean
-    get() = androidTvProfile || appearanceCustomizationUnlocked
+    get() = true
 
 @Composable
 internal fun SupportNoticeDialog(onDismiss: () -> Unit) {
